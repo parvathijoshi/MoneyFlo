@@ -593,14 +593,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
+    const ua = navigator.userAgent;
+    const iosStandalone =
+      (/iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true);
+    if (iosStandalone) {
+      throw new Error(
+        'Google sign-in cannot return to the iPhone Home Screen app. Open the site in Safari to sign in with Google and set a password, then use email and password here.'
+      );
+    }
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     try {
-      if (mobile) {
-        await signInWithRedirect(auth, provider);
-        return;
-      }
+      // Popup keeps the auth result on this page and avoids the redirect-state
+      // loss that Safari and iOS storage partitioning can cause.
       await signInWithPopup(auth, provider);
     } catch (error) {
       const code = (error as { code?: string }).code;

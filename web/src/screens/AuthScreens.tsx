@@ -13,6 +13,11 @@ export function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const displayedError = error ?? appError;
+  const iosStandalone =
+    (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) &&
+    (window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
   const googleSignIn = async () => {
     setError(null);
@@ -59,16 +64,28 @@ export function AuthScreen() {
           </button>
         </div>
 
-        <button
-          type="button"
-          className="secondary-button google-button"
-          onClick={() => void googleSignIn()}
-          disabled={busy || googleBusy}
-        >
-          {googleBusy ? <span className="spinner" /> : <span className="google-g">G</span>}
-          Continue with Google
-        </button>
-        <div className="auth-divider"><span>or use email</span></div>
+        {iosStandalone ? (
+          <div className="info-banner" style={{ marginTop: 14 }}>
+            Google sign-in cannot return to the iPhone Home Screen app. Open{' '}
+            <a href="https://moneyflo-household.web.app" target="_blank" rel="noreferrer">
+              the site in Safari
+            </a>
+            , sign in with Google, and create a password in Settings. Then use email and password here.
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="secondary-button google-button"
+              onClick={() => void googleSignIn()}
+              disabled={busy || googleBusy}
+            >
+              {googleBusy ? <span className="spinner" /> : <span className="google-g">G</span>}
+              Continue with Google
+            </button>
+            <div className="auth-divider"><span>or use email</span></div>
+          </>
+        )}
 
         <form className="form-grid" onSubmit={submit}>
           <Field label="Email">
