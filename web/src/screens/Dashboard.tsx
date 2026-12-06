@@ -58,6 +58,7 @@ export function DashboardScreen({
     .filter((transaction) => transaction.type === 'expense')
     .reduce((sum, transaction) => sum + transaction.baseAmountMinor, 0);
   const leftover = displayAmount(income - expenses);
+  const scopedBalances = balances.filter(({ account }) => ownerSet.has(account.ownerId));
   const scopedGoals = goals.filter((goal) => ownerSet.has(goal.ownerId));
   const activeGoals = scopedGoals
     .filter((goal) => goalStatus(goal, contributions.filter((item) => item.goalId === goal.id).reduce((sum, item) => sum + item.amountMinor, 0)) !== 'completed')
@@ -165,7 +166,7 @@ export function DashboardScreen({
             Manage
           </button>
         </div>
-        {balances.length === 0 ? (
+        {scopedBalances.length === 0 ? (
           <button className="card placeholder-card" onClick={onOpenAccounts} style={{ width: '100%', textAlign: 'left' }}>
             <span className="icon-tile symbol">
               <Icon name="building" size={17} />
@@ -179,7 +180,7 @@ export function DashboardScreen({
           </button>
         ) : (
           <div className="list">
-            {balances.slice(0, 4).map(({ account, balanceMinor }) => (
+            {scopedBalances.slice(0, 4).map(({ account, balanceMinor }) => (
               <button className="row" key={account.id} onClick={onOpenAccounts} style={{ textAlign: 'left' }}>
                 <span className="icon-tile symbol">
                   <Icon name="building" size={17} />
