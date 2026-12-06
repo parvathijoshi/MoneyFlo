@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import { useApp } from './store';
@@ -30,6 +31,8 @@ type IconName =
   | 'chevron'
   | 'settings'
   | 'signout'
+  | 'eye'
+  | 'eyeOff'
   | 'spark';
 
 const paths: Record<IconName, ReactNode> = {
@@ -125,6 +128,20 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   signout: <path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="m3 3 18 18" />
+      <path d="M10.6 6.2A10.7 10.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.1 3.8" />
+      <path d="M6.2 7.4A17.6 17.6 0 0 0 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.9-.8" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </>
+  ),
   spark: <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
 };
 
@@ -271,6 +288,51 @@ export function Field({
     <div className="field">
       <label>{label}</label>
       {children}
+    </div>
+  );
+}
+
+export function PasswordField({
+  label,
+  value,
+  onChange,
+  autoComplete,
+  placeholder = 'At least 6 characters',
+  minLength = 6,
+  required = true,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+  placeholder?: string;
+  minLength?: number;
+  required?: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <div className="password-wrap">
+        <input
+          type={visible ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          required={required}
+          minLength={minLength}
+        />
+        <button
+          type="button"
+          className="password-eye"
+          onClick={() => setVisible((current) => !current)}
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          title={visible ? 'Hide password' : 'Show password'}
+        >
+          <Icon name={visible ? 'eyeOff' : 'eye'} size={17} />
+        </button>
+      </div>
     </div>
   );
 }

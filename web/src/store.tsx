@@ -1042,10 +1042,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const { uid, householdID } = requireSession();
       const existing = transactions.find((tx) => tx.id === id);
       if (!existing) return;
-      if (existing.ownerId !== uid) throw new Error('Only the creator can delete this transaction.');
+      const account = accounts.find((item) => item.id === existing.accountId);
+      if (!account || account.ownerId !== uid) {
+        throw new Error('Only the owner of the account can delete its expenses.');
+      }
       await deleteDoc(doc(db, 'households', householdID, 'transactions', id));
     },
-    [requireSession, transactions]
+    [accounts, requireSession, transactions]
   );
 
   const addTransfer = useCallback(

@@ -81,5 +81,8 @@ macOS Safari: **File → Add to Dock** (Safari 17+).
   notifications.
 - The PWA uses the same Firestore security rules as the native app. Private chat
   messages are readable only by the member whose UID owns the chat path.
+- Deleting an expense is restricted to the owner of the account the expense
+  belongs to. Viewing the Household scope does not grant deletion rights over a
+  partner's account.
 
 

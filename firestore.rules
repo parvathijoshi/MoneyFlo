@@ -15,6 +15,10 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in householdDoc(householdID).memberUids;
     }
 
+    function ownsAccount(householdID, accountID) {
+      return get(/databases/$(database)/documents/households/$(householdID)/accounts/$(accountID)).data.ownerId == request.auth.uid;
+    }
+
     // Each member keeps a private pointer to their household so sign-in on a
     // replacement phone can restore the household without querying households.
     match /users/{uid} {
@@ -95,7 +99,10 @@ service cloud.firestore {
       match /transactions/{transactionID} {
         allow read: if isMember(householdID);
         allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
-        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+        allow update: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+        // Deleting an expense is reserved for the owner of the account the
+        // expense belongs to, even if the other member created the entry.
+        allow delete: if isMember(householdID) && ownsAccount(householdID, resource.data.accountId);
       }
 
       match /transfers/{transferID} {

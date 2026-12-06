@@ -920,7 +920,8 @@ final class AppEnvironment {
 
     func deleteTransaction(id: String) async throws {
         guard let index = transactions.firstIndex(where: { $0.id == id }) else { return }
-        guard transactions[index].ownerId == currentMemberID else { throw LedgerError.notOwner }
+        guard let account = account(for: transactions[index].accountId),
+              account.ownerId == currentMemberID else { throw LedgerError.notOwner }
         let removed = transactions.remove(at: index)
         do {
             try await session?.deleteTransaction(removed)
