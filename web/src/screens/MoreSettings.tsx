@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon, Modal, ThemeOptions } from '../components';
+import { Icon, Modal, PasswordField, ThemeOptions } from '../components';
 import { useApp } from '../store';
 import { categoryEmoji, categoryName, copy } from '../theme';
 import type { CurrencyCode, EntryType } from '../types';
@@ -210,26 +210,19 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
             Change the password used for email sign-in on the web and native apps.
           </div>
           <form className="form-grid" onSubmit={savePassword}>
-            <div className="field">
-              <label>New password</label>
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                placeholder="At least 6 characters"
-              />
-            </div>
-            <div className="field">
-              <label>Confirm password</label>
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Repeat it"
-              />
-            </div>
+            <PasswordField
+              label="New password"
+              value={newPassword}
+              onChange={setNewPassword}
+              autoComplete="new-password"
+            />
+            <PasswordField
+              label="Confirm password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              placeholder="Repeat your password"
+            />
             {passwordMessage ? <div className="info-banner">{passwordMessage}</div> : null}
             {passwordError ? <div className="error-banner">{passwordError}</div> : null}
             <button className="secondary-button" type="submit" disabled={passwordBusy || !newPassword}>

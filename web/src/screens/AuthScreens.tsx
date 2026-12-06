@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../store';
-import { Field, Segmented, ThemeOptions } from '../components';
+import { Field, PasswordField, Segmented, ThemeOptions } from '../components';
 import { copy } from '../theme';
 import type { CurrencyCode, ThemeID } from '../types';
 
@@ -9,12 +9,17 @@ export function AuthScreen() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    if (mode === 'signup' && password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setBusy(true);
     try {
       if (mode === 'signup') await signUp(email, password);
@@ -60,10 +65,10 @@ export function AuthScreen() {
         </div>
 
         <div className="auth-tabs">
-          <button className={mode === 'signin' ? 'active' : ''} onClick={() => setMode('signin')}>
+          <button className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setError(null); setConfirmPassword(''); }}>
             Sign in
           </button>
-          <button className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
+          <button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(null); setConfirmPassword(''); }}>
             Create account
           </button>
         </div>
@@ -79,17 +84,21 @@ export function AuthScreen() {
               required
             />
           </Field>
-          <Field label="Password">
-            <input
-              type="password"
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 6 characters"
-              required
-              minLength={6}
+          <PasswordField
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+          />
+          {mode === 'signup' ? (
+            <PasswordField
+              label="Confirm password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              placeholder="Repeat your password"
             />
-          </Field>
+          ) : null}
           {error ? <div className="error-banner">{error}</div> : null}
           <button className="primary-button" type="submit" disabled={busy}>
             {busy ? <span className="spinner" /> : null}
