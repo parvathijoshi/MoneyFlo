@@ -1,4 +1,23 @@
 {
-  "indexes": [],
+  "indexes": [
+    {
+      "collectionGroup": "households",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "invite.active",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "invite.code",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "invite.email",
+          "order": "ASCENDING"
+        }
+      ]
+    }
+  ],
   "fieldOverrides": []
 }

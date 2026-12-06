@@ -120,7 +120,6 @@ export function HouseholdSetupScreen() {
   const [displayName, setDisplayName] = useState('');
   const [baseCurrency, setBaseCurrency] = useState<CurrencyCode>('CAD');
   const [displayCurrency, setDisplayCurrency] = useState<CurrencyCode>('EUR');
-  const [householdID, setHouseholdID] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [theme, setTheme] = useState<ThemeID>('blush');
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +133,7 @@ export function HouseholdSetupScreen() {
       if (mode === 'create') {
         await createHousehold(displayName, baseCurrency, displayCurrency, theme);
       } else {
-        await joinHousehold(displayName, householdID, inviteCode, displayCurrency, theme);
+        await joinHousehold(displayName, inviteCode, displayCurrency, theme);
       }
     } catch (setupError) {
       setError(setupError instanceof Error ? setupError.message : 'Could not set up the household.');
@@ -187,14 +186,15 @@ export function HouseholdSetupScreen() {
               </select>
             </Field>
           ) : (
-            <>
-              <Field label="Household ID">
-                <input value={householdID} onChange={(event) => setHouseholdID(event.target.value)} placeholder="Paste the ID" required />
-              </Field>
-              <Field label="Invite code">
-                <input value={inviteCode} onChange={(event) => setInviteCode(event.target.value)} placeholder="8-character code" required />
-              </Field>
-            </>
+            <Field label="Invite code">
+              <input
+                value={inviteCode}
+                onChange={(event) => setInviteCode(event.target.value)}
+                placeholder="8-character code"
+                autoCapitalize="characters"
+                required
+              />
+            </Field>
           )}
 
           <Field label="Your display currency">

@@ -48,9 +48,9 @@ Hashed assets are cached immutably.
 1. The first member signs in and creates the household (or signs in with the
    account already used in the native app).
 2. Open **More → The Crib / Vibe Settings → Invite your partner**, enter the
-   partner's email, and send them the **household ID** and **invite code**.
+   partner's email, and send them the **invite code**.
 3. The partner opens the live URL, taps **Create account**, then **Join**, and
-   enters the household ID, invite code, their name, display currency, and theme.
+   enters the invite code, their name, display currency, and theme.
 4. Both members now see shared accounts/transactions while each keeps their own
    private chat and profile.
 
