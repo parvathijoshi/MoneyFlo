@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Icon, Modal } from '../components';
+import { Icon, Modal, ScopeSwitch } from '../components';
 import { fetchExchangeRate, useApp } from '../store';
 import { copy } from '../theme';
 import { formatMoney } from '../money';
@@ -19,6 +19,8 @@ export function AccountsScreen() {
     balances,
     displayCurrency,
     currentMember,
+    profileScope,
+    scopeOwnerIds,
     deleteAccount,
     transactions,
     transfers,
@@ -27,13 +29,22 @@ export function AccountsScreen() {
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [totalDisplay, setTotalDisplay] = useState<number | null>(null);
+  const scopeSet = new Set(scopeOwnerIds);
+  const scopedAccounts = useMemo(
+    () => accounts.filter((account) => scopeSet.has(account.ownerId)),
+    [accounts, scopeOwnerIds]
+  );
+  const scopedBalances = useMemo(
+    () => balances.filter(({ account }) => scopeSet.has(account.ownerId)),
+    [balances, scopeOwnerIds]
+  );
 
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
       let total = 0;
       let complete = true;
-      for (const { account, balanceMinor } of balances) {
+      for (const { account, balanceMinor } of scopedBalances) {
         if (account.currency === displayCurrency) {
           total += balanceMinor;
           continue;
@@ -51,9 +62,10 @@ export function AccountsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [balances, displayCurrency]);
+  }, [scopedBalances, displayCurrency]);
 
   const activity = useMemo(() => {
+    const scopedIds = new Set(scopedAccounts.map((account) => account.id));
     const rows: {
       id: string;
       date: Date;
@@ -63,6 +75,7 @@ export function AccountsScreen() {
       currency: CurrencyCode;
     }[] = [];
     for (const transaction of transactions) {
+      if (!scopedIds.has(transaction.accountId)) continue;
       const account = accounts.find((item) => item.id === transaction.accountId);
       if (!account) continue;
       rows.push({
@@ -78,24 +91,29 @@ export function AccountsScreen() {
       const source = accounts.find((item) => item.id === transfer.sourceAccountId);
       const destination = accounts.find((item) => item.id === transfer.destinationAccountId);
       if (!source || !destination) continue;
-      rows.push({
-        id: `transfer-out-${transfer.id}`,
-        date: transfer.date,
-        title: 'Transfer out',
-        subtitle: `${source.name} → ${destination.name}`,
-        amountMinor: -transfer.sourceAmountMinor,
-        currency: source.currency,
-      });
-      rows.push({
-        id: `transfer-in-${transfer.id}`,
-        date: transfer.date,
-        title: 'Transfer in',
-        subtitle: `${source.name} → ${destination.name}`,
-        amountMinor: transfer.destinationAmountMinor,
-        currency: destination.currency,
-      });
+      if (scopedIds.has(source.id)) {
+        rows.push({
+          id: `transfer-out-${transfer.id}`,
+          date: transfer.date,
+          title: 'Transfer out',
+          subtitle: `${source.name} → ${destination.name}`,
+          amountMinor: -transfer.sourceAmountMinor,
+          currency: source.currency,
+        });
+      }
+      if (scopedIds.has(destination.id)) {
+        rows.push({
+          id: `transfer-in-${transfer.id}`,
+          date: transfer.date,
+          title: 'Transfer in',
+          subtitle: `${source.name} → ${destination.name}`,
+          amountMinor: transfer.destinationAmountMinor,
+          currency: destination.currency,
+        });
+      }
     }
     for (const adjustment of adjustments) {
+      if (!scopedIds.has(adjustment.accountId)) continue;
       const account = accounts.find((item) => item.id === adjustment.accountId);
       if (!account) continue;
       rows.push({
@@ -108,7 +126,7 @@ export function AccountsScreen() {
       });
     }
     return rows.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 10);
-  }, [accounts, adjustments, transactions, transfers]);
+  }, [accounts, adjustments, scopedAccounts, transactions, transfers]);
 
   const remove = async (account: Account) => {
     if (!window.confirm(`Delete ${account.name}? This cannot be undone.`)) return;
@@ -126,10 +144,14 @@ export function AccountsScreen() {
           <div className="eyebrow">ACCOUNTS</div>
           <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Money Pots', 'Stashes')}</h2>
         </div>
-        <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New account">
-          <Icon name="plus" size={18} />
-        </button>
+        {profileScope !== 'partner' ? (
+          <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New account">
+            <Icon name="plus" size={18} />
+          </button>
+        ) : null}
       </div>
+
+      <ScopeSwitch />
 
       <div
         className="card"
@@ -142,21 +164,21 @@ export function AccountsScreen() {
         }}
       >
         <div className="eyebrow" style={{ color: theme === 'neonSyndicate' ? 'rgba(0,0,0,.62)' : 'rgba(255,255,255,.72)' }}>
-          TOTAL BALANCE
+          {profileScope === 'household' ? 'HOUSEHOLD BALANCE' : profileScope === 'partner' ? 'PARTNER BALANCE' : 'YOUR BALANCE'}
         </div>
         <div style={{ fontSize: 34, fontWeight: 760, letterSpacing: '-0.03em', marginTop: 5, fontVariantNumeric: 'tabular-nums' }}>
           {totalDisplay == null ? '—' : formatMoney(totalDisplay, displayCurrency)}
         </div>
         <div className="tiny" style={{ marginTop: 5, opacity: 0.7 }}>
-          Across {accounts.length} {accounts.length === 1 ? 'stash' : 'stashes'}
+          Across {scopedAccounts.length} {scopedAccounts.length === 1 ? 'stash' : 'stashes'}
         </div>
       </div>
 
       <div className="list" style={{ marginTop: 16 }}>
-        {accounts.length === 0 ? (
+        {scopedAccounts.length === 0 ? (
           <div className="card empty">No stashes yet. Add your first account.</div>
         ) : (
-          accounts.map((account) => {
+          scopedAccounts.map((account) => {
             const balance = balances.find((item) => item.account.id === account.id)?.balanceMinor ?? account.openingBalanceMinor;
             const canEdit = account.ownerId === currentMember?.id;
             return (

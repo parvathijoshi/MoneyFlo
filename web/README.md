@@ -10,6 +10,7 @@ visible in the other.
 
 - Email/password sign-in and household create/join with an invite code
 - Accounts, multi-currency balances, transfers, and account activity
+- Dashboard and Stashes respect the selected Me / Partner / Household scope
 - PDF credit/debit statement import with review, auto-categorization, and duplicate detection
 - Transactions, monthly budgets, summaries, goals, loans, bills, and receivables
 - Per-member Blush / Neon Syndicate theme, display currency, and reminders setting
