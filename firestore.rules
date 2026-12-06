@@ -26,11 +26,16 @@ service cloud.firestore {
     }
 
     match /households/{householdID} {
-      allow read: if isMember(householdID)
+      allow get: if isMember(householdID)
         || (signedIn()
             && resource.data.memberUids.size() == 1
             && resource.data.invite.active == true
             && resource.data.invite.email.lower() == request.auth.token.email.lower());
+      // Joining by code lists households by an invite addressed to the
+      // signed-in email. The query includes all three filters.
+      allow list: if signedIn()
+        && resource.data.invite.active == true
+        && resource.data.invite.email == request.auth.token.email.lower();
 
       allow create: if signedIn()
         && request.resource.data.createdBy == request.auth.uid

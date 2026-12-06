@@ -21,6 +21,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
@@ -221,7 +222,7 @@ interface AppContextValue {
   setPassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
   createHousehold: (displayName: string, baseCurrency: CurrencyCode, displayCurrency: CurrencyCode, theme: ThemeID) => Promise<void>;
-  joinHousehold: (displayName: string, householdID: string, code: string, displayCurrency: CurrencyCode, theme: ThemeID) => Promise<void>;
+  joinHousehold: (displayName: string, code: string, displayCurrency: CurrencyCode, theme: ThemeID) => Promise<void>;
   createInvite: (email: string) => Promise<HouseholdInvite>;
   setTheme: (theme: ThemeID) => Promise<void>;
   setAuthTheme: (theme: ThemeID) => void;
@@ -657,25 +658,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const joinHousehold = useCallback(
     async (
       displayName: string,
-      householdIDInput: string,
       code: string,
       displayCurrency: CurrencyCode,
       chosenTheme: ThemeID
     ) => {
       const signedInUser = userRef.current;
       if (!signedInUser) throw new Error('Sign in first.');
-      const householdID = householdIDInput.trim();
-      if (!householdID) throw new Error('Enter the household ID.');
-      const householdRef = doc(db, 'households', householdID);
-      const householdSnapshot = await getDoc(householdRef);
-      if (!householdSnapshot.exists()) throw new Error('This household could not be found.');
-      const existing = householdSnapshot.data() as unknown as Household;
+      const inviteCode = code.trim().toUpperCase();
+      if (!inviteCode) throw new Error('Enter the invite code.');
+      const accountEmail = (signedInUser.email ?? '').trim().toLowerCase();
+      if (!accountEmail) throw new Error('Your account does not have an email address.');
+
+      let lookup;
+      try {
+        lookup = await getDocs(
+          query(
+            collection(db, 'households'),
+            where('invite.code', '==', inviteCode),
+            where('invite.active', '==', true),
+            where('invite.email', '==', accountEmail),
+            limit(1)
+          )
+        );
+      } catch (lookupError) {
+        console.error('[moneyflo] invite lookup failed', lookupError);
+        throw new Error('Could not look up that invite. Check the code or ask your partner for a new one.');
+      }
+      if (lookup.empty) {
+        throw new Error('No active invite was found for this email address and code.');
+      }
+      const householdDocument = lookup.docs[0];
+      const householdID = householdDocument.id;
+      const householdRef = householdDocument.ref;
+      const existing = householdDocument.data() as unknown as Household;
       if (existing.memberUids.includes(signedInUser.uid)) throw new Error('You already belong to this household.');
       if (existing.memberUids.length >= 2) throw new Error('This household already has two members.');
       const invite = existing.invite;
       if (!invite || !invite.active) throw new Error('The invite code is invalid or has already been used.');
       if (invite.code.toUpperCase() !== code.trim().toUpperCase()) throw new Error('The invite code is invalid.');
-      const accountEmail = (signedInUser.email ?? '').toLowerCase();
       if (invite.email.toLowerCase() !== accountEmail) throw new Error('This invite was issued for a different email address.');
 
       const updatedInvite: HouseholdInvite = {

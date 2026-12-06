@@ -176,7 +176,7 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
         <div className="section-head"><h2>Invite your partner</h2></div>
         <div className="card" style={{ padding: 15 }}>
           <div className="tiny muted" style={{ marginBottom: 10 }}>
-            Household ID: <strong style={{ color: 'var(--text)' }}>{household?.id}</strong>
+            Enter your partner’s email, then send them the invite code. They only need the code to join.
           </div>
           <form className="form-grid" onSubmit={invite}>
             <div className="field">
