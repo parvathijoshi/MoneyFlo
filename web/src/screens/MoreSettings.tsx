@@ -72,12 +72,48 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
     household,
     createInvite,
     signOut,
+    setPassword,
     user,
   } = useApp();
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteMessage, setInviteMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const hasPassword = user?.providerData.some((provider) => provider.providerId === 'password') ?? false;
+
+  const savePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setPasswordError(null);
+    setPasswordMessage(null);
+    if (newPassword.length < 6) {
+      setPasswordError('Use at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('The passwords do not match.');
+      return;
+    }
+    setPasswordBusy(true);
+    try {
+      await setPassword(newPassword);
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordMessage(
+        hasPassword
+          ? 'Password updated.'
+          : 'Password saved. You can now use email and password to sign in, including on the native iOS app.'
+      );
+    } catch (passwordSaveError) {
+      setPasswordError(passwordSaveError instanceof Error ? passwordSaveError.message : 'Could not save this password.');
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
 
   const invite = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -170,6 +206,45 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
           </div>
         </section>
       )}
+
+      <section className="section">
+        <div className="section-head"><h2>Sign-in password</h2></div>
+        <div className="card" style={{ padding: 15 }}>
+          <div className="tiny muted" style={{ marginBottom: 10 }}>
+            {hasPassword
+              ? 'Change the password used for email sign-in.'
+              : 'Add a password so this Google account can also sign in to the native iOS app with email and password.'}
+          </div>
+          <form className="form-grid" onSubmit={savePassword}>
+            <div className="field">
+              <label>{hasPassword ? 'New password' : 'Create a password'}</label>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                placeholder="At least 6 characters"
+              />
+            </div>
+            <div className="field">
+              <label>Confirm password</label>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Repeat it"
+              />
+            </div>
+            {passwordMessage ? <div className="info-banner">{passwordMessage}</div> : null}
+            {passwordError ? <div className="error-banner">{passwordError}</div> : null}
+            <button className="secondary-button" type="submit" disabled={passwordBusy || !newPassword}>
+              {passwordBusy ? <span className="spinner" /> : null}
+              Save password
+            </button>
+          </form>
+        </div>
+      </section>
 
       <section className="section">
         <div className="section-head"><h2>Account</h2></div>

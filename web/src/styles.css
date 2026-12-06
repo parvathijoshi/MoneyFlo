@@ -1194,3 +1194,38 @@ a {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+
+.google-button {
+  width: 100%;
+  margin-top: 14px;
+  justify-content: center;
+  gap: 8px;
+}
+
+.google-g {
+  font-family: Arial, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  color: #4285f4;
+  line-height: 1;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}

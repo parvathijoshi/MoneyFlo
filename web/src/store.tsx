@@ -9,10 +9,17 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  EmailAuthProvider,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getRedirectResult,
+  linkWithCredential,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
+  updatePassword,
   type User,
 } from 'firebase/auth';
 import {
@@ -175,6 +182,28 @@ function resolveTheme(member: MemberProfile | undefined, uid: string): ThemeID {
   return 'blush';
 }
 
+function authErrorMessage(error: unknown): string {
+  const code = (error as { code?: string }).code ?? '';
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is not enabled yet. Enable it in Firebase Console → Authentication → Sign-in method → Google.';
+    case 'auth/unauthorized-domain':
+      return 'This site is not authorized for Google sign-in. Add its domain in Firebase Authentication → Settings → Authorized domains.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account with this email already uses a password. Sign in with email and password instead.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in was closed before it finished.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in window. Try again, or use email and password.';
+    case 'auth/cancelled-popup-request':
+      return 'Google sign-in was cancelled.';
+    case 'auth/network-request-failed':
+      return 'Network error while signing in with Google.';
+    default:
+      return error instanceof Error ? error.message : 'Could not sign in with Google.';
+  }
+}
+
 interface AppContextValue {
   user: User | null;
   phase: Phase;
@@ -208,6 +237,8 @@ interface AppContextValue {
   setProfileScope: (scope: ProfileScope) => void;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  setPassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
   createHousehold: (displayName: string, baseCurrency: CurrencyCode, displayCurrency: CurrencyCode, theme: ThemeID) => Promise<void>;
   joinHousehold: (displayName: string, householdID: string, code: string, displayCurrency: CurrencyCode, theme: ThemeID) => Promise<void>;
@@ -559,6 +590,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(async (email: string, password: string) => {
     await createUserWithEmailAndPassword(auth, email, password);
+  }, []);
+
+  const signInWithGoogle = useCallback(async () => {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    try {
+      if (mobile) {
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+      throw new Error(authErrorMessage(error));
+    }
+  }, []);
+
+  const setPassword = useCallback(async (password: string) => {
+    const current = auth.currentUser;
+    if (!current?.email) throw new Error('Sign in with an email address first.');
+    if (password.length < 6) throw new Error('Use at least 6 characters.');
+    const hasPassword = current.providerData.some((provider) => provider.providerId === 'password');
+    try {
+      if (hasPassword) {
+        await updatePassword(current, password);
+      } else {
+        await linkWithCredential(current, EmailAuthProvider.credential(current.email, password));
+      }
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === 'auth/requires-recent-login') {
+        throw new Error('Please sign out and sign in again, then try setting your password.');
+      }
+      throw new Error(authErrorMessage(error));
+    }
+  }, []);
+
+  useEffect(() => {
+    // Surfaces errors from the mobile Google redirect flow.
+    getRedirectResult(auth).catch((error) => setError(authErrorMessage(error)));
   }, []);
 
   const signOut = useCallback(async () => {
@@ -1682,6 +1758,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setProfileScope,
     signIn,
     signUp,
+    signInWithGoogle,
+    setPassword,
     signOut,
     createHousehold,
     joinHousehold,

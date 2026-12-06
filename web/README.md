@@ -8,7 +8,7 @@ visible in the other.
 
 ## What it includes
 
-- Email/password sign-in and household create/join with an invite code
+- Email/password or Google sign-in and household create/join with an invite code
 - Accounts, multi-currency balances, transfers, and account activity
 - Transactions, monthly budgets, summaries, goals, loans, bills, and receivables
 - Per-member Blush / Neon Syndicate theme, display currency, and reminders setting
@@ -78,3 +78,22 @@ macOS Safari: **File → Add to Dock** (Safari 17+).
   notifications.
 - The PWA uses the same Firestore security rules as the native app. Private chat
   messages are readable only by the member whose UID owns the chat path.
+
+
+## Google sign-in setup
+
+The web app includes a **Continue with Google** button, but Google sign-in must
+be enabled once in the Firebase project:
+
+1. Firebase Console → **Authentication → Sign-in method → Google → Enable**,
+   choose a support email, and save.
+2. Firebase Console → **Authentication → Settings → Authorized domains** — add
+   `parvathijoshi.github.io` for the GitHub Pages site. `localhost`,
+   `moneyflo-household.firebaseapp.com`, and `moneyflo-household.web.app` are
+   normally already present.
+3. If Google Cloud asks you to configure the OAuth consent screen, choose
+   **External**, fill in the app name/support email, and add your Google
+   accounts as test users (or publish the app).
+
+A Google-created account has no password. To also sign in with the native iOS
+app, open **Settings → Sign-in password** in the web app and create one.

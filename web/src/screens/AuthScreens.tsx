@@ -5,12 +5,26 @@ import { copy } from '../theme';
 import type { CurrencyCode, ThemeID } from '../types';
 
 export function AuthScreen() {
-  const { signIn, signUp, theme } = useApp();
+  const { signIn, signUp, signInWithGoogle, theme, error: appError } = useApp();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const displayedError = error ?? appError;
+
+  const googleSignIn = async () => {
+    setError(null);
+    setGoogleBusy(true);
+    try {
+      await signInWithGoogle();
+    } catch (authError) {
+      setError(authError instanceof Error ? authError.message : 'Could not sign in with Google.');
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -45,6 +59,17 @@ export function AuthScreen() {
           </button>
         </div>
 
+        <button
+          type="button"
+          className="secondary-button google-button"
+          onClick={() => void googleSignIn()}
+          disabled={busy || googleBusy}
+        >
+          {googleBusy ? <span className="spinner" /> : <span className="google-g">G</span>}
+          Continue with Google
+        </button>
+        <div className="auth-divider"><span>or use email</span></div>
+
         <form className="form-grid" onSubmit={submit}>
           <Field label="Email">
             <input
@@ -67,7 +92,7 @@ export function AuthScreen() {
               minLength={6}
             />
           </Field>
-          {error ? <div className="error-banner">{error}</div> : null}
+          {displayedError ? <div className="error-banner">{displayedError}</div> : null}
           <button className="primary-button" type="submit" disabled={busy}>
             {busy ? <span className="spinner" /> : null}
             {mode === 'signup' ? 'Create account' : 'Sign in'}
