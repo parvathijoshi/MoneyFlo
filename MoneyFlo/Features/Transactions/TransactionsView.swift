@@ -33,13 +33,15 @@ struct TransactionsView: View {
                                 currency: environment.account(for: transaction.accountId)?.currency ?? environment.baseCurrency
                             )
                             .swipeActions(edge: .trailing) {
-                                if transaction.ownerId == environment.currentMemberID {
+                                if environment.account(for: transaction.accountId)?.ownerId == environment.currentMemberID {
                                     Button(role: .destructive) {
                                         pendingDelete = transaction
                                     } label: {
                                         Label("Delete", systemImage: "trash")
                                     }
+                                }
 
+                                if transaction.ownerId == environment.currentMemberID {
                                     Button {
                                         editingTransaction = transaction
                                     } label: {

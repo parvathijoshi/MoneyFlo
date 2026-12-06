@@ -224,11 +224,22 @@ export function DashboardScreen({
 }
 
 export function TransactionRow({ transaction }: { transaction: Transaction }) {
-  const { accounts, categories, theme: activeTheme, displayAmount, displayCurrency } = useApp();
+  const { accounts, categories, currentMember, deleteTransaction, theme: activeTheme, displayAmount, displayCurrency } = useApp();
   const account = accounts.find((item) => item.id === transaction.accountId);
   const category = categories.find((item) => item.id === transaction.categoryId);
   const signed = transaction.type === 'income' ? transaction.baseAmountMinor : -transaction.baseAmountMinor;
   const shown = displayAmount(signed);
+  const canDelete = account?.ownerId === currentMember?.id;
+
+  const remove = async () => {
+    if (!window.confirm('Delete this entry? The account balance will be restored.')) return;
+    try {
+      await deleteTransaction(transaction.id);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Could not delete this entry.');
+    }
+  };
+
   return (
     <div className="row">
       <span className="icon-tile">{categoryEmoji(category)}</span>
@@ -238,8 +249,21 @@ export function TransactionRow({ transaction }: { transaction: Transaction }) {
           {categoryName(category, activeTheme)} · {account?.name ?? 'Account'}
         </span>
       </span>
-      <span className="row-amount" style={{ color: transaction.type === 'income' ? 'var(--income)' : 'var(--text)' }}>
-        {formatSignedMoney(shown.amountMinor, displayCurrency)}
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span className="row-amount" style={{ color: transaction.type === 'income' ? 'var(--income)' : 'var(--text)' }}>
+          {formatSignedMoney(shown.amountMinor, displayCurrency)}
+        </span>
+        {canDelete ? (
+          <button
+            className="icon-button ghost"
+            style={{ width: 27, height: 27 }}
+            onClick={() => void remove()}
+            aria-label="Delete entry"
+            title="Delete entry"
+          >
+            <Icon name="trash" size={13} />
+          </button>
+        ) : null}
       </span>
     </div>
   );

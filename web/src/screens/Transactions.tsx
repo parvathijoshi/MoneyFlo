@@ -90,6 +90,7 @@ export function TransactionsScreen() {
             const signed = transaction.type === 'income' ? transaction.baseAmountMinor : -transaction.baseAmountMinor;
             const shown = displayAmount(signed);
             const canEdit = transaction.ownerId === currentMember?.id;
+            const canDelete = account?.ownerId === currentMember?.id;
             return (
               <div className="row" key={transaction.id}>
                 <span className="icon-tile">{categoryEmoji(category)}</span>
@@ -103,17 +104,21 @@ export function TransactionsScreen() {
                   <span className="row-amount" style={{ color: transaction.type === 'income' ? 'var(--income)' : 'var(--text)' }}>
                     {formatSignedMoney(shown.amountMinor, displayCurrency)}
                   </span>
-                  {canEdit ? (
+                  {canEdit || canDelete ? (
                     <span style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 6 }}>
-                      <button
-                        className="link-button"
-                        onClick={() => { setEditing(transaction); setShowForm(true); }}
-                      >
-                        Edit
-                      </button>
-                      <button className="link-button" style={{ color: 'var(--expense)' }} onClick={() => deleteRow(transaction)}>
-                        Delete
-                      </button>
+                      {canEdit ? (
+                        <button
+                          className="link-button"
+                          onClick={() => { setEditing(transaction); setShowForm(true); }}
+                        >
+                          Edit
+                        </button>
+                      ) : null}
+                      {canDelete ? (
+                        <button className="link-button" style={{ color: 'var(--expense)' }} onClick={() => deleteRow(transaction)}>
+                          Delete
+                        </button>
+                      ) : null}
                     </span>
                   ) : null}
                 </span>
