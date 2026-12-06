@@ -97,3 +97,11 @@ be enabled once in the Firebase project:
 
 A Google-created account has no password. To also sign in with the native iOS
 app, open **Settings → Sign-in password** in the web app and create one.
+
+### iPhone Home Screen limitation
+
+Google blocks OAuth inside the iOS Home Screen web app, so Google sign-in cannot
+return a session to an installed PWA. Open the site in **Safari**, sign in with
+Google, create a password under **Settings → Sign-in password**, then use
+email/password in the installed Home Screen app. Email/password works directly
+inside the installed app.
