@@ -1,0 +1,40 @@
+# macOS
+.DS_Store
+
+# Xcode build output
+.build/
+.build-device/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.ipa
+*.dSYM.zip
+
+# Firebase deploy cache
+.firebase/
+
+# Local agent/spec tooling
+.claude/
+.agents/
+.specify/
+skills-lock.json
+.refresh-last-success
+
+# Web dependencies and build output
+node_modules/
+web/node_modules/
+web/dist/
+web/.vite/
+dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Root npm lock artifact (the app lockfile lives in web/package-lock.json)
+/package-lock.json

@@ -1,0 +1,8 @@
+{
+  "images" : [
+    { "filename" : "blush_texture_1x.jpg", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "blush_texture_2x.jpg", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "blush_texture_3x.jpg", "idiom" : "universal", "scale" : "3x" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}

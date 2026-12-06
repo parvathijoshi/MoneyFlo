@@ -1,0 +1,168 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function householdDoc(householdID) {
+      return get(/databases/$(database)/documents/households/$(householdID)).data;
+    }
+
+    function isMember(householdID) {
+      return signedIn() && request.auth.uid in householdDoc(householdID).memberUids;
+    }
+
+    // Each member keeps a private pointer to their household so sign-in on a
+    // replacement phone can restore the household without querying households.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /households/{householdID} {
+      allow read: if isMember(householdID)
+        || (signedIn()
+            && resource.data.memberUids.size() == 1
+            && resource.data.invite.active == true
+            && resource.data.invite.email.lower() == request.auth.token.email.lower());
+
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid];
+
+      // Existing members may update settings or the invite, but never membership
+      // or the base currency after creation.
+      allow update: if isMember(householdID)
+        && request.resource.data.memberUids == resource.data.memberUids
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.baseCurrency == resource.data.baseCurrency;
+
+      // Single-use second-member join: only the invited email may append itself.
+      allow update: if signedIn()
+        && resource.data.memberUids.size() == 1
+        && request.resource.data.memberUids.size() == 2
+        && request.resource.data.memberUids[0] == resource.data.memberUids[0]
+        && request.resource.data.memberUids[1] == request.auth.uid
+        && resource.data.invite.active == true
+        && resource.data.invite.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.baseCurrency == resource.data.baseCurrency;
+
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(householdID);
+        allow create, update: if isMember(householdID) && request.auth.uid == uid;
+        allow delete: if false;
+      }
+
+      // Private per-member money chat. Only the owner can read or write.
+      match /memberChats/{uid}/messages/{messageID} {
+        // Reads are scoped by the path uid. A collection query cannot be
+        // evaluated against resource.data, so keep read checks path-based.
+        allow read: if isMember(householdID) && request.auth.uid == uid;
+        allow delete: if isMember(householdID)
+          && request.auth.uid == uid
+          && resource.data.ownerId == uid;
+        allow create: if isMember(householdID)
+          && request.auth.uid == uid
+          && request.resource.data.ownerId == uid;
+        allow update: if isMember(householdID)
+          && request.auth.uid == uid
+          && resource.data.ownerId == uid
+          && request.resource.data.ownerId == uid;
+      }
+
+      match /accounts/{accountID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /categories/{categoryID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && (
+          (request.resource.data.isDefault == true && householdDoc(householdID).createdBy == request.auth.uid)
+          || request.resource.data.ownerId == request.auth.uid
+        );
+        allow update, delete: if isMember(householdID)
+          && resource.data.isDefault == false
+          && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /transactions/{transactionID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /transfers/{transferID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /budgets/{budgetID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /savingsGoals/{goalID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /goalContributions/{contributionID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /loans/{loanID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /loanPayments/{paymentID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /bills/{billID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /billPayments/{paymentID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /receivables/{receivableID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /receivablePayments/{paymentID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+
+      match /accountAdjustments/{adjustmentID} {
+        allow read: if isMember(householdID);
+        allow create: if isMember(householdID) && request.resource.data.ownerId == request.auth.uid;
+        allow update, delete: if isMember(householdID) && resource.data.ownerId == request.auth.uid;
+      }
+    }
+  }
+}
