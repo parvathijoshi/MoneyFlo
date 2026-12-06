@@ -9,6 +9,7 @@ import { BudgetsScreen } from './screens/Budgets';
 import { AccountsScreen } from './screens/Accounts';
 import { ChatScreen } from './screens/Chat';
 import { CategoriesScreen, MoreScreen, SettingsScreen } from './screens/MoreSettings';
+import { StatementImportScreen } from './screens/StatementImport';
 import {
   BillsScreen,
   GoalsScreen,
@@ -29,6 +30,7 @@ const OVERLAYS = [
   'bills',
   'receivables',
   'summaries',
+  'import',
   'settings',
   'categories',
 ] as const;
@@ -41,7 +43,8 @@ const OVERLAY_TITLES: Record<Overlay, [string, string]> = {
   loans: ['Damage Control', 'Damage Report'],
   bills: ['Bills', 'Bills'],
   receivables: ['Collections', 'Collections'],
-  summaries: ['The Playbook', 'The Playbook'],
+  summaries: ['Money Tea', 'The Playbook'],
+  import: ['Import statement', 'Statement drop'],
   settings: ['Vibe Settings', 'The Crib'],
   categories: ['Categories', 'Categories'],
 };
@@ -107,6 +110,8 @@ export default function App() {
         return <ReceivablesScreen />;
       case 'summaries':
         return <SummariesScreen />;
+      case 'import':
+        return <StatementImportScreen />;
       case 'settings':
         return <SettingsScreen onNavigate={navigate} />;
       case 'categories':

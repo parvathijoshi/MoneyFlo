@@ -12,11 +12,12 @@ export function MoreScreen({
   onChat: () => void;
 }) {
   const { theme, household, currentMember, partner, user } = useApp();
-  const rows: { id: string; label: string; icon: 'chat' | 'empire' | 'calendar' | 'card' | 'building' | 'wallet' | 'settings' | 'target'; action?: () => void }[] = [
+  const rows: { id: string; label: string; icon: 'chat' | 'empire' | 'calendar' | 'card' | 'building' | 'wallet' | 'settings' | 'target' | 'moves'; action?: () => void }[] = [
     { id: 'chat', label: copy(theme, 'Money Chat', 'The Wire'), icon: 'chat', action: onChat },
     { id: 'summaries', label: copy(theme, 'Money Tea', 'The Playbook'), icon: 'empire' },
     { id: 'bills', label: copy(theme, 'Bills', 'Bills'), icon: 'calendar' },
     { id: 'receivables', label: copy(theme, 'Collections', 'Collections'), icon: 'wallet' },
+    { id: 'import', label: copy(theme, 'Import statement', 'Statement drop'), icon: 'moves' },
     { id: 'loans', label: copy(theme, 'Damage Control', 'Damage Report'), icon: 'card' },
     { id: 'goals', label: copy(theme, 'Dream Funds', 'Stack Season'), icon: 'target' },
     { id: 'accounts', label: copy(theme, 'Money Pots', 'Stashes'), icon: 'building' },
@@ -84,7 +85,6 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordBusy, setPasswordBusy] = useState(false);
-  const hasPassword = user?.providerData.some((provider) => provider.providerId === 'password') ?? false;
 
   const savePassword = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -103,11 +103,7 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
       await setPassword(newPassword);
       setNewPassword('');
       setConfirmPassword('');
-      setPasswordMessage(
-        hasPassword
-          ? 'Password updated.'
-          : 'Password saved. You can now use email and password to sign in, including on the native iOS app.'
-      );
+      setPasswordMessage('Password updated.');
     } catch (passwordSaveError) {
       setPasswordError(passwordSaveError instanceof Error ? passwordSaveError.message : 'Could not save this password.');
     } finally {
@@ -211,13 +207,11 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
         <div className="section-head"><h2>Sign-in password</h2></div>
         <div className="card" style={{ padding: 15 }}>
           <div className="tiny muted" style={{ marginBottom: 10 }}>
-            {hasPassword
-              ? 'Change the password used for email sign-in.'
-              : 'Add a password so this Google account can also sign in to the native iOS app with email and password.'}
+            Change the password used for email sign-in on the web and native apps.
           </div>
           <form className="form-grid" onSubmit={savePassword}>
             <div className="field">
-              <label>{hasPassword ? 'New password' : 'Create a password'}</label>
+              <label>New password</label>
               <input
                 type="password"
                 autoComplete="new-password"

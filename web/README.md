@@ -8,8 +8,9 @@ visible in the other.
 
 ## What it includes
 
-- Email/password or Google sign-in and household create/join with an invite code
+- Email/password sign-in and household create/join with an invite code
 - Accounts, multi-currency balances, transfers, and account activity
+- PDF credit/debit statement import with review, auto-categorization, and duplicate detection
 - Transactions, monthly budgets, summaries, goals, loans, bills, and receivables
 - Per-member Blush / Neon Syndicate theme, display currency, and reminders setting
 - Private per-member Money Chat with text parsing, receipt photo/camera capture,
@@ -72,6 +73,8 @@ macOS Safari: **File → Add to Dock** (Safari 17+).
 
 - Receipt images never leave the device. OCR runs in the browser; the first
   receipt download of the OCR engine may take a few seconds.
+- PDF statements are parsed in the browser and are never uploaded. Scanned,
+  image-only PDFs are not supported yet; export a text-based PDF from the bank.
 - A receipt uploaded on one phone appears as a placeholder on another phone.
 - Native-only features (widgets, iOS local notifications) are not part of the PWA.
   The reminders toggle is synced, but the web app does not schedule iOS
@@ -80,28 +83,3 @@ macOS Safari: **File → Add to Dock** (Safari 17+).
   messages are readable only by the member whose UID owns the chat path.
 
 
-## Google sign-in setup
-
-The web app includes a **Continue with Google** button, but Google sign-in must
-be enabled once in the Firebase project:
-
-1. Firebase Console → **Authentication → Sign-in method → Google → Enable**,
-   choose a support email, and save.
-2. Firebase Console → **Authentication → Settings → Authorized domains** — add
-   `parvathijoshi.github.io` for the GitHub Pages site. `localhost`,
-   `moneyflo-household.firebaseapp.com`, and `moneyflo-household.web.app` are
-   normally already present.
-3. If Google Cloud asks you to configure the OAuth consent screen, choose
-   **External**, fill in the app name/support email, and add your Google
-   accounts as test users (or publish the app).
-
-A Google-created account has no password. To also sign in with the native iOS
-app, open **Settings → Sign-in password** in the web app and create one.
-
-### iPhone Home Screen limitation
-
-Google blocks OAuth inside the iOS Home Screen web app, so Google sign-in cannot
-return a session to an installed PWA. Open the site in **Safari**, sign in with
-Google, create a password under **Settings → Sign-in password**, then use
-email/password in the installed Home Screen app. Email/password works directly
-inside the installed app.
