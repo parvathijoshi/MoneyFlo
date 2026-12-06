@@ -10,7 +10,7 @@ visible in the other.
 
 - Email/password sign-in and household create/join with an invite code
 - Accounts, multi-currency balances, transfers, and account activity
-- Dashboard and Stashes respect the selected Me / Partner / Household scope
+- Dashboard and Accounts respect the selected Me / Partner / Household scope
 - PDF credit/debit statement import with review, auto-categorization, and duplicate detection
 - Transactions, monthly budgets, summaries, goals, loans, bills, and receivables
 - Per-member Pink / Black & Gold theme, display currency, and reminders setting
@@ -48,7 +48,7 @@ Hashed assets are cached immutably.
 
 1. The first member signs in and creates the household (or signs in with the
    account already used in the native app).
-2. Open **More → The Crib / Vibe Settings → Invite your partner**, enter the
+2. Open **More → Settings → Invite your partner**, enter the
    partner's email, and send them the **invite code**.
 3. The partner opens the live URL, taps **Create account**, then **Join**, and
    enters the invite code, their name, display currency, and theme.
