@@ -56,7 +56,8 @@ export function goalEmoji(goal: SavingsGoal): string {
 }
 
 export function themeBackground(theme: ThemeID): string {
-  return theme === 'neonSyndicate' ? '/textures/neon.jpg' : '/textures/blush.jpg';
+  const base = import.meta.env.BASE_URL;
+  return theme === 'neonSyndicate' ? `${base}textures/neon.jpg` : `${base}textures/blush.jpg`;
 }
 
 export function memberInitials(name: string): string {

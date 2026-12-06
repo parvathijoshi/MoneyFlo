@@ -31,6 +31,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
+import { themeBackground } from './theme';
 import {
   accountBalances,
   billCurrentDueDate,
@@ -383,6 +384,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.setProperty('--hero-image', `url('${themeBackground(theme)}')`);
     const color = theme === 'neonSyndicate' ? '#08080A' : '#FDEBF3';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }, [theme]);

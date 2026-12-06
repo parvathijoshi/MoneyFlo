@@ -15,7 +15,7 @@
   --expense: #f26d6d;
   --warning: #f5a623;
   --shadow: rgba(217, 47, 110, 0.1);
-  --hero-image: url('/textures/blush.jpg');
+  --hero-image: none;
   --hero-overlay-top: rgba(122, 27, 67, 0.82);
   --hero-overlay-bottom: rgba(217, 47, 110, 0.55);
   --hero-text: #ffffff;
@@ -44,7 +44,7 @@
   --expense: #ff2e88;
   --warning: #ffc24b;
   --shadow: rgba(0, 0, 0, 0.55);
-  --hero-image: url('/textures/neon.jpg');
+  --hero-image: none;
   --hero-overlay-top: rgba(0, 0, 0, 0.55);
   --hero-overlay-bottom: rgba(0, 0, 0, 0.92);
   --hero-text: #f7e9c4;

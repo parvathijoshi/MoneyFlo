@@ -1,14 +1,17 @@
 /* MoneyFlo PWA shell cache. Firestore handles its own offline cache. */
-const CACHE = 'moneyflo-shell-v2';
+const CACHE = 'moneyflo-shell-v3';
+// Works at the domain root (Firebase) and under a path (GitHub Pages).
+const BASE = new URL(self.registration.scope).pathname;
+const INDEX = `${BASE}index.html`;
 const SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
-  '/textures/blush.jpg',
-  '/textures/neon.jpg',
+  BASE,
+  INDEX,
+  `${BASE}manifest.webmanifest`,
+  `${BASE}icons/icon-192.png`,
+  `${BASE}icons/icon-512.png`,
+  `${BASE}icons/apple-touch-icon.png`,
+  `${BASE}textures/blush.jpg`,
+  `${BASE}textures/neon.jpg`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,11 +42,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put('/index.html', copy));
+            caches.open(CACHE).then((cache) => cache.put(INDEX, copy));
           }
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match(INDEX))
     );
     return;
   }
