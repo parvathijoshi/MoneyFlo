@@ -13,7 +13,7 @@ visible in the other.
 - Dashboard and Stashes respect the selected Me / Partner / Household scope
 - PDF credit/debit statement import with review, auto-categorization, and duplicate detection
 - Transactions, monthly budgets, summaries, goals, loans, bills, and receivables
-- Per-member Blush / Neon Syndicate theme, display currency, and reminders setting
+- Per-member Pink / Black & Gold theme, display currency, and reminders setting
 - Private per-member Money Chat with text parsing, receipt photo/camera capture,
   on-device OCR (Tesseract.js), confirm-before-save, and receipts stored only in
   that device's IndexedDB

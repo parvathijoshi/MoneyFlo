@@ -105,7 +105,7 @@ export function TransactionModal({
   };
 
   return (
-    <Modal title={editing ? 'Edit move' : 'New move'} onClose={onClose}>
+    <Modal title={editing ? 'Edit transaction' : 'New transaction'} onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <Segmented
           value={type}
@@ -178,7 +178,7 @@ export function TransactionModal({
         {error ? <div className="error-banner">{error}</div> : null}
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? <span className="spinner" /> : null}
-          Save move
+          Save transaction
         </button>
       </form>
     </Modal>
@@ -237,7 +237,7 @@ export function TransferModal({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   return (
-    <Modal title="Move money" onClose={onClose}>
+    <Modal title="Transfer" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <Field label="From">
           <select value={sourceAccountId} onChange={(event) => setSourceAccountId(event.target.value)}>

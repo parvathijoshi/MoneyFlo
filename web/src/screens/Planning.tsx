@@ -63,8 +63,8 @@ export function SummariesScreen() {
     <>
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
-          <div className="eyebrow">INSIGHTS</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Money Tea', 'The Playbook')}</h2>
+          <div className="eyebrow">SUMMARY</div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Summary</h2>
         </div>
       </div>
       <ScopeSwitch />
@@ -84,15 +84,15 @@ export function SummariesScreen() {
 
       <div className="stat-grid" style={{ marginTop: 12 }}>
         <div className="card stat">
-          <span className="stat-label">{copy(theme, 'Cash in', 'Stacked')}</span>
+          <span className="stat-label">Income</span>
           <span className="stat-value income">{formatMoney(displayAmount(totals.incomeMinor).amountMinor, displayCurrency)}</span>
         </div>
         <div className="card stat">
-          <span className="stat-label">{copy(theme, 'Spent', 'Burned')}</span>
+          <span className="stat-label">Spent</span>
           <span className="stat-value expense">{formatMoney(displayAmount(totals.expenseMinor).amountMinor, displayCurrency)}</span>
         </div>
         <div className="card stat">
-          <span className="stat-label">{copy(theme, 'Leftover', 'Left to stack')}</span>
+          <span className="stat-label">Leftover</span>
           <span className="stat-value">{formatMoney(displayAmount(totals.incomeMinor - totals.expenseMinor).amountMinor, displayCurrency)}</span>
         </div>
       </div>
@@ -164,15 +164,15 @@ export function GoalsScreen() {
     <>
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
-          <div className="eyebrow">DREAM FUNDS</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Dream Funds', 'Stack Season')}</h2>
+          <div className="eyebrow">SAVINGS GOALS</div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Savings Goals</h2>
         </div>
         <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New goal"><Icon name="plus" size={18} /></button>
       </div>
       <ScopeSwitch />
       <div className="list" style={{ marginTop: 14 }}>
         {scoped.length === 0 ? (
-          <div className="card empty">No stacks yet. Start something worth chasing.</div>
+          <div className="card empty">No goals yet. Add a savings goal.</div>
         ) : (
           scoped.map((goal) => {
             const saved = contributions.filter((item) => item.goalId === goal.id).reduce((sum, item) => sum + item.amountMinor, 0);
@@ -196,7 +196,7 @@ export function GoalsScreen() {
                 </div>
                 {canContribute ? (
                   <button className="secondary-button" style={{ marginTop: 10, padding: '8px 12px', fontSize: 12 }} onClick={() => setContributionGoal(goal.id)}>
-                    Add to the stack
+                    Add contribution
                   </button>
                 ) : null}
               </div>
@@ -239,7 +239,7 @@ function AddGoalModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal title={copy(theme, 'New dream fund', 'New stack')} onClose={onClose}>
+    <Modal title="New goal" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field"><label>Name</label><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Emergency fund" required /></div>
         <div className="field-row">
@@ -286,7 +286,7 @@ function AddContributionModal({
     }
   };
   return (
-    <Modal title="Add to the stack" onClose={onClose}>
+    <Modal title="Add contribution" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field"><label>Amount ({baseCurrency})</label><input type="number" inputMode="decimal" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></div>
         <div className="field"><label>Date</label><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
@@ -331,7 +331,7 @@ export function LoansScreen() {
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
           <div className="eyebrow">DEBT</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Damage Control', 'Damage Report')}</h2>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Loans</h2>
         </div>
         <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New loan"><Icon name="plus" size={18} /></button>
       </div>
@@ -363,7 +363,7 @@ export function LoansScreen() {
         ) : null}
       </div>
       <div className="list" style={{ marginTop: 14 }}>
-        {scoped.length === 0 ? <div className="card empty">No debt in this era.</div> : scoped.map((loan) => {
+        {scoped.length === 0 ? <div className="card empty">No active loans.</div> : scoped.map((loan) => {
           const canPay = loan.ownerId === currentMember?.id && loan.status === 'active';
           return (
             <div className="card" style={{ padding: 15 }} key={loan.id}>
@@ -376,7 +376,7 @@ export function LoansScreen() {
               </div>
               {canPay ? (
                 <button className="secondary-button" style={{ marginTop: 10, padding: '8px 12px', fontSize: 12 }} onClick={() => setPayingLoan(loan)}>
-                  Pay it down
+                  Log payment
                 </button>
               ) : null}
             </div>
@@ -413,7 +413,7 @@ function AddLoanModal({ onClose }: { onClose: () => void }) {
     }
   };
   return (
-    <Modal title={copy(theme, 'New damage', 'New debt')} onClose={onClose}>
+    <Modal title="New loan" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field"><label>Loan name</label><input value={name} onChange={(event) => setName(event.target.value)} required /></div>
         <div className="field-row">
@@ -461,7 +461,7 @@ function LoanPaymentModal({
     }
   };
   return (
-    <Modal title="Pay it down" onClose={onClose}>
+    <Modal title="Log payment" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field"><label>Amount ({baseCurrency})</label><input type="number" inputMode="decimal" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></div>
         <div className="field"><label>Date</label><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
@@ -627,13 +627,13 @@ export function ReceivablesScreen() {
     <>
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
-          <div className="eyebrow">MONEY BACK</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Collections</h2>
+          <div className="eyebrow">RECEIVABLES</div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Receivables</h2>
         </div>
         <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New receivable"><Icon name="plus" size={18} /></button>
       </div>
       <div className="list" style={{ marginTop: 14 }}>
-        {receivables.length === 0 ? <div className="card empty">Nobody owes you right now.</div> : receivables.map((receivable) => {
+        {receivables.length === 0 ? <div className="card empty">No receivables yet.</div> : receivables.map((receivable) => {
           const outstanding = receivableOutstanding(receivable, receivablePayments);
           const canEdit = receivable.ownerId === currentMember?.id;
           return (
@@ -646,7 +646,7 @@ export function ReceivablesScreen() {
               {canEdit ? (
                 <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                   <button className="secondary-button" style={{ padding: '8px 12px', fontSize: 12 }} onClick={() => setPaying(receivable)} disabled={outstanding <= 0}>
-                    Record money back
+                    Record payment
                   </button>
                   <button className="link-button" style={{ color: 'var(--expense)' }} onClick={() => void deleteReceivable(receivable)}>Delete</button>
                 </div>
@@ -751,7 +751,7 @@ function ReceivablePaymentModal({
     }
   };
   return (
-    <Modal title="Money back" onClose={onClose}>
+    <Modal title="Record payment" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field"><label>Amount ({baseCurrency})</label><input type="number" inputMode="decimal" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></div>
         <div className="field"><label>Date</label><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
@@ -820,8 +820,8 @@ export function NetWorthScreen() {
     <>
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
-          <div className="eyebrow">THE BIG PICTURE</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Glow-Up Meter', 'The Empire')}</h2>
+          <div className="eyebrow">OVERVIEW</div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Net Worth</h2>
         </div>
       </div>
       <div className="card" style={{ padding: 20, marginTop: 14, background: 'linear-gradient(135deg, var(--primary), var(--primary-deep))', color: theme === 'neonSyndicate' ? '#08080a' : '#fff' }}>
@@ -836,7 +836,7 @@ export function NetWorthScreen() {
         <div className="card stat"><span className="stat-label">Owed to you</span><span className="stat-value">{formatMoney(owed, displayCurrency)}</span></div>
       </div>
       <section className="section">
-        <div className="section-head"><h2>How it adds up</h2></div>
+        <div className="section-head"><h2>Breakdown</h2></div>
         <div className="card" style={{ padding: 15 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Accounts</span><strong>{assets == null ? '—' : formatMoney(assets, displayCurrency)}</strong></div>
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}><span>Receivables</span><strong>{formatMoney(owed, displayCurrency)}</strong></div>

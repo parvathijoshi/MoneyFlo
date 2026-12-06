@@ -13,16 +13,16 @@ export function MoreScreen({
 }) {
   const { theme, household, currentMember, partner, user } = useApp();
   const rows: { id: string; label: string; icon: 'chat' | 'empire' | 'calendar' | 'card' | 'building' | 'wallet' | 'settings' | 'target' | 'moves'; action?: () => void }[] = [
-    { id: 'chat', label: copy(theme, 'Money Chat', 'The Wire'), icon: 'chat', action: onChat },
-    { id: 'summaries', label: copy(theme, 'Money Tea', 'The Playbook'), icon: 'empire' },
-    { id: 'bills', label: copy(theme, 'Bills', 'Bills'), icon: 'calendar' },
-    { id: 'receivables', label: copy(theme, 'Collections', 'Collections'), icon: 'wallet' },
-    { id: 'import', label: copy(theme, 'Import statement', 'Statement drop'), icon: 'moves' },
-    { id: 'loans', label: copy(theme, 'Damage Control', 'Damage Report'), icon: 'card' },
-    { id: 'goals', label: copy(theme, 'Dream Funds', 'Stack Season'), icon: 'target' },
-    { id: 'accounts', label: copy(theme, 'Money Pots', 'Stashes'), icon: 'building' },
+    { id: 'chat', label: 'Money Chat', icon: 'chat', action: onChat },
+    { id: 'summaries', label: 'Summary', icon: 'empire' },
+    { id: 'bills', label: 'Bills', icon: 'calendar' },
+    { id: 'receivables', label: 'Receivables', icon: 'wallet' },
+    { id: 'import', label: 'Import Statement', icon: 'moves' },
+    { id: 'loans', label: 'Loans', icon: 'card' },
+    { id: 'goals', label: 'Goals', icon: 'target' },
+    { id: 'accounts', label: 'Accounts', icon: 'building' },
     { id: 'categories', label: 'Categories', icon: 'settings' },
-    { id: 'settings', label: copy(theme, 'The Crib', 'The Crib'), icon: 'settings' },
+    { id: 'settings', label: 'Settings', icon: 'settings' },
   ];
 
   return (
@@ -136,18 +136,18 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
           </button>
           <div>
             <div className="eyebrow">PREFERENCES</div>
-            <h2 style={{ margin: '3px 0 0', fontSize: 24 }}>{copy(theme, 'Vibe Settings', 'The Crib')}</h2>
+            <h2 style={{ margin: '3px 0 0', fontSize: 24 }}>Settings</h2>
           </div>
         </div>
       </div>
 
       <section className="section">
-        <div className="section-head"><h2>Your look</h2></div>
+        <div className="section-head"><h2>Appearance</h2></div>
         <ThemeOptions value={theme} onChange={(next) => void setTheme(next)} />
       </section>
 
       <section className="section">
-        <div className="section-head"><h2>Your money</h2></div>
+        <div className="section-head"><h2>Preferences</h2></div>
         <div className="card" style={{ padding: 15 }}>
           <div className="field">
             <label>Display currency</label>
@@ -161,7 +161,7 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
             Household base: {household?.baseCurrency ?? 'CAD'} · shared amounts are converted for display only.
           </div>
           <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, gap: 12 }}>
-            <span style={{ fontSize: 13 }}>Budget alerts</span>
+            <span style={{ fontSize: 13 }}>Reminders</span>
             <input
               type="checkbox"
               checked={currentMember?.remindersEnabled ?? true}
