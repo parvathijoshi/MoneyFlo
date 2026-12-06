@@ -84,7 +84,7 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
           </button>
           <div>
             <div className="eyebrow">PRIVATE</div>
-            <h2 style={{ margin: '3px 0 0', fontSize: 22 }}>{copy(theme, 'Money Chat', 'The Wire')}</h2>
+            <h2 style={{ margin: '3px 0 0', fontSize: 22 }}>Money Chat</h2>
           </div>
         </div>
         <button className="icon-button ghost" onClick={() => setShowClear(true)} aria-label="Clear chat" style={{ color: 'var(--expense)' }}>
@@ -98,7 +98,7 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
             <div className="empty-icon"><Icon name="chat" size={24} /></div>
             <strong style={{ color: 'var(--text)' }}>Start the money talk</strong>
             <div style={{ marginTop: 5 }}>
-              {copy(theme, 'Send a note, snap a receipt, and log it in one tap.', 'Send a note, snap a receipt, and put it on the books.')}
+              Send a message, attach a receipt, and confirm before logging it.
             </div>
           </div>
         ) : (
@@ -133,7 +133,7 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
 
       <div className="chat-composer">
         <div className="chips">
-          <button className="chip" onClick={() => setText(copy(theme, 'Spent ', 'Spent '))}>Log expense</button>
+          <button className="chip" onClick={() => setText('Spent ')}>Log expense</button>
           <button className="chip" onClick={() => setText('Earned ')}>Log income</button>
           <button className="chip" onClick={() => cameraRef.current?.click()} disabled={ocrBusy}>Camera</button>
           <button className="chip" onClick={() => libraryRef.current?.click()} disabled={ocrBusy}>Receipt</button>
@@ -165,7 +165,7 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
                 void send();
               }
             }}
-            placeholder={copy(theme, 'Send a money note…', 'Send it…')}
+            placeholder="Send a message…"
           />
           <button className="chat-send" onClick={() => void send()} disabled={busy || !text.trim()} aria-label="Send">
             <Icon name="send" size={18} />
@@ -331,7 +331,7 @@ function ChatActionCard({
   return (
     <div className="chat-card">
       <div className="chat-card-head">
-        <span>{copy(theme, 'Log this?', 'Log it?')}</span>
+        <span>Log this?</span>
         <span className="tiny muted">{message.kind === 'receipt' ? 'Receipt' : 'Message'}</span>
       </div>
       <div className="segmented" style={{ marginBottom: 9 }}>
@@ -368,15 +368,15 @@ function ChatActionCard({
         ))}
       </select>
       <div className="tiny muted" style={{ marginTop: 8 }}>
-        {selectedAccount ? `Amount is in ${selectedAccount.currency} · ${selectedAccount.name}` : 'Choose an account for this move.'}
+        {selectedAccount ? `Amount is in ${selectedAccount.currency} · ${selectedAccount.name}` : 'Choose an account for this transaction.'}
       </div>
       {error ? <div className="error-banner">{error}</div> : null}
-      {accounts.length === 0 ? <div className="tiny" style={{ color: 'var(--warning)', marginTop: 8 }}>Add a stash first from More → Stashes.</div> : null}
+      {accounts.length === 0 ? <div className="tiny" style={{ color: 'var(--warning)', marginTop: 8 }}>Add an account first from More → Accounts.</div> : null}
       <div className="chat-actions">
         <button className="secondary-button" onClick={onDismiss}>Pass</button>
         <button className="primary-button" onClick={() => void submit()} disabled={busy || accounts.length === 0 || !categoryId || !amount}>
           {busy ? <span className="spinner" /> : null}
-          {copy(theme, 'Confirm', 'Log it')}
+          Confirm
         </button>
       </div>
     </div>

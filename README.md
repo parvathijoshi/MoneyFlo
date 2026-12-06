@@ -26,7 +26,7 @@ Both clients read and write the same Firestore schema under
 - Income and expense tracking, transfers, budgets, and monthly summaries
 - PDF credit/debit statement import with review and auto-categorization
 - Savings goals and contributions, loan payoff planning, bills, receivables
-- Blush and Neon Syndicate themes with per-member preference and copy
+- Pink and Black & Gold themes with per-member preference and copy
 - Private Money Chat: natural-language parsing, receipt camera/photo capture,
   on-device OCR, confirm-before-save, and device-local receipt images
 - Installable PWA with offline app shell and Firestore offline cache

@@ -142,7 +142,7 @@ export function AccountsScreen() {
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
           <div className="eyebrow">ACCOUNTS</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Money Pots', 'Stashes')}</h2>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Accounts</h2>
         </div>
         {profileScope !== 'partner' ? (
           <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New account">
@@ -170,13 +170,13 @@ export function AccountsScreen() {
           {totalDisplay == null ? '—' : formatMoney(totalDisplay, displayCurrency)}
         </div>
         <div className="tiny" style={{ marginTop: 5, opacity: 0.7 }}>
-          Across {scopedAccounts.length} {scopedAccounts.length === 1 ? 'stash' : 'stashes'}
+          Across {scopedAccounts.length} {scopedAccounts.length === 1 ? 'account' : 'accounts'}
         </div>
       </div>
 
       <div className="list" style={{ marginTop: 16 }}>
         {scopedAccounts.length === 0 ? (
-          <div className="card empty">No stashes yet. Add your first account.</div>
+          <div className="card empty">No accounts yet. Add your first account.</div>
         ) : (
           scopedAccounts.map((account) => {
             const balance = balances.find((item) => item.account.id === account.id)?.balanceMinor ?? account.openingBalanceMinor;
@@ -261,7 +261,7 @@ function AccountModal({ account, onClose }: { account?: Account; onClose: () => 
   };
 
   return (
-    <Modal title={account ? 'Edit stash' : copy(theme, 'New money pot', 'New stash')} onClose={onClose}>
+    <Modal title={account ? 'Edit account' : 'New account'} onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field">
           <label>Name</label>
@@ -292,7 +292,7 @@ function AccountModal({ account, onClose }: { account?: Account; onClose: () => 
         {error ? <div className="error-banner">{error}</div> : null}
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? <span className="spinner" /> : null}
-          Save stash
+          Save account
         </button>
       </form>
     </Modal>

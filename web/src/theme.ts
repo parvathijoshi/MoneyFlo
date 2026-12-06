@@ -3,28 +3,16 @@ import type { Category, SavingsGoal, ThemeID } from './types';
 export const THEMES: ThemeID[] = ['blush', 'neonSyndicate'];
 
 export const themeLabel: Record<ThemeID, { name: string; tagline: string }> = {
-  blush: { name: 'Blush', tagline: 'Soft, playful, pink' },
-  neonSyndicate: { name: 'Neon Syndicate', tagline: 'Black, gold, neon' },
+  blush: { name: 'Pink', tagline: 'Pink and rose' },
+  neonSyndicate: { name: 'Black & Gold', tagline: 'Black and gold' },
 };
 
 export function copy(theme: ThemeID, blush: string, neon: string): string {
   return theme === 'neonSyndicate' ? neon : blush;
 }
 
-export function categoryName(category: Category | undefined, theme: ThemeID): string {
-  if (!category) return 'Category';
-  if (theme === 'neonSyndicate') return category.name;
-  const id = category.id.toLowerCase();
-  const name = category.name.toLowerCase();
-  if (id.includes('grocer') || name === 'groceries') return 'Grocery Haul';
-  if (id.includes('rent') || name === 'rent') return 'Rent, Bestie';
-  if (id.includes('transport') || name === 'transport') return 'Vroom Vroom';
-  if (id.includes('dining') || name === 'dining') return 'Treat Yourself';
-  if (id.includes('utilities') || name === 'utilities') return 'Adulting Bills';
-  if (id.includes('salary') || name === 'salary') return 'Payday Princess';
-  if (id.includes('freelance') || name === 'freelance') return 'Side Hustle';
-  if (id.includes('shopping') || name === 'shopping') return 'Retail Therapy';
-  return category.name;
+export function categoryName(category: Category | undefined, _theme: ThemeID): string {
+  return category?.name ?? 'Category';
 }
 
 export function categoryEmoji(category: Category | undefined): string {

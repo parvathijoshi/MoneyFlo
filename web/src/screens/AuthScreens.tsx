@@ -42,8 +42,8 @@ export function AuthScreen() {
             aria-hidden="true"
           />
           <div className="auth-art-copy">
-            <strong>{copy(theme, 'Your money, together.', 'Run it like a syndicate.')}</strong>
-            <span>{copy(theme, 'A private ledger for two.', 'Black, gold, one shared ledger.')}</span>
+            <strong>Your money, together.</strong>
+            <span>A private ledger for two.</span>
           </div>
         </div>
 
@@ -53,14 +53,14 @@ export function AuthScreen() {
             className={theme === 'blush' ? 'active' : ''}
             onClick={() => setAuthTheme('blush')}
           >
-            Blush
+            Pink
           </button>
           <button
             type="button"
             className={theme === 'neonSyndicate' ? 'active' : ''}
             onClick={() => setAuthTheme('neonSyndicate')}
           >
-            Neon Syndicate
+            Black & Gold
           </button>
         </div>
 

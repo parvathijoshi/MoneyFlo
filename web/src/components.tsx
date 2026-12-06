@@ -187,7 +187,7 @@ export function TopBar({
         <span>MONEYFLO</span>
       </div>
       <div className="top-actions">
-        <button className="icon-button" onClick={onChat} aria-label={copy(theme, 'Money Chat', 'The Wire')}>
+        <button className="icon-button" onClick={onChat} aria-label="Money Chat">
           <Icon name="chat" size={18} />
           {pendingChat ? <span className="badge-dot" /> : null}
         </button>
@@ -208,10 +208,10 @@ export function TabBar({
 }) {
   const { theme } = useApp();
   const tabs = [
-    { id: 'home', icon: 'home' as const, label: copy(theme, 'Home', 'The Block') },
-    { id: 'moves', icon: 'moves' as const, label: copy(theme, 'Moves', 'Moves') },
+    { id: 'home', icon: 'home' as const, label: 'Home' },
+    { id: 'moves', icon: 'moves' as const, label: 'Transactions' },
     { id: 'budgets', icon: 'budgets' as const, label: 'Budgets' },
-    { id: 'empire', icon: 'empire' as const, label: copy(theme, 'Glow-Up', 'The Empire') },
+    { id: 'empire', icon: 'empire' as const, label: 'Net Worth' },
     { id: 'more', icon: 'more' as const, label: 'More' },
   ];
   return (
@@ -235,7 +235,7 @@ export function ScopeSwitch() {
   const options: { id: ProfileScope; label: string }[] = [
     { id: 'me', label: 'Me' },
     { id: 'partner', label: 'Partner' },
-    { id: 'household', label: copy(theme, 'Household', 'Household') },
+    { id: 'household', label: 'Household' },
   ];
   return (
     <div className="scope-switch">

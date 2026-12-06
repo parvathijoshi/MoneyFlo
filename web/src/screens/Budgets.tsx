@@ -32,7 +32,7 @@ export function BudgetsScreen() {
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
           <div className="eyebrow">{monthLabel(month)}</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Coin Control', 'Budget Control')}</h2>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Budgets</h2>
         </div>
         <button className="icon-button" onClick={() => setShowAdd(true)} aria-label="New budget">
           <Icon name="plus" size={18} />
@@ -45,7 +45,7 @@ export function BudgetsScreen() {
           household.length === 0 ? (
             <div className="card empty">
               <div className="empty-icon"><Icon name="budgets" size={24} /></div>
-              No shared rules yet. Set a personal budget first.
+              No shared budgets yet. Set a personal budget first.
             </div>
           ) : (
             household.map((progress) => (
@@ -69,8 +69,8 @@ export function BudgetsScreen() {
         ) : personal.length === 0 ? (
           <div className="card empty">
             <div className="empty-icon"><Icon name="budgets" size={24} /></div>
-            <strong style={{ color: 'var(--text)' }}>No rules yet</strong>
-            <div style={{ marginTop: 5 }}>{copy(theme, 'Set a monthly limit to keep spending in check.', 'Set a monthly limit and keep the line.')}</div>
+            <strong style={{ color: 'var(--text)' }}>No budgets yet</strong>
+            <div style={{ marginTop: 5 }}>Set a monthly limit for a category.</div>
           </div>
         ) : (
           personal.map((progress) => (
@@ -135,7 +135,7 @@ function AddBudgetModal({ month, onClose }: { month: string; onClose: () => void
   };
 
   return (
-    <Modal title={copy(theme, 'New coin rule', 'New rule')} onClose={onClose}>
+    <Modal title="New budget" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <div className="field">
           <label>Category</label>
@@ -154,7 +154,7 @@ function AddBudgetModal({ month, onClose }: { month: string; onClose: () => void
         {error ? <div className="error-banner">{error}</div> : null}
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? <span className="spinner" /> : null}
-          Save rule
+          Save budget
         </button>
       </form>
     </Modal>

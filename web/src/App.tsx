@@ -37,15 +37,15 @@ const OVERLAYS = [
 type Overlay = (typeof OVERLAYS)[number];
 
 const OVERLAY_TITLES: Record<Overlay, [string, string]> = {
-  chat: ['Money Chat', 'The Wire'],
-  accounts: ['Money Pots', 'Stashes'],
-  goals: ['Dream Funds', 'Stack Season'],
-  loans: ['Damage Control', 'Damage Report'],
+  chat: ['Money Chat', 'Money Chat'],
+  accounts: ['Accounts', 'Accounts'],
+  goals: ['Goals', 'Goals'],
+  loans: ['Loans', 'Loans'],
   bills: ['Bills', 'Bills'],
-  receivables: ['Collections', 'Collections'],
-  summaries: ['Money Tea', 'The Playbook'],
-  import: ['Import statement', 'Statement drop'],
-  settings: ['Vibe Settings', 'The Crib'],
+  receivables: ['Receivables', 'Receivables'],
+  summaries: ['Summary', 'Summary'],
+  import: ['Import Statement', 'Import Statement'],
+  settings: ['Settings', 'Settings'],
   categories: ['Categories', 'Categories'],
 };
 
@@ -72,7 +72,7 @@ export default function App() {
       <div className="splash">
         <div className="brand-mark" style={{ width: 54, height: 54, fontSize: 25 }}>M</div>
         <div className="brand" style={{ letterSpacing: '0.28em' }}>MONEYFLO</div>
-        <span className="tiny muted">{copy(theme, 'Getting your coins in order…', 'Warming up the empire…')}</span>
+        <span className="tiny muted">Loading your household…</span>
         <span className="spinner" style={{ marginTop: 4 }} />
       </div>
     );
@@ -196,18 +196,18 @@ export default function App() {
 function EmpireScreen({ onNavigate }: { onNavigate: (screen: string) => void }) {
   const { theme } = useApp();
   const rows: { id: string; label: string; sub: string; icon: 'target' | 'card' | 'calendar' | 'wallet' | 'building' | 'empire' }[] = [
-    { id: 'goals', label: copy(theme, 'Dream Funds', 'Stack Season'), sub: 'Dream funds and contributions', icon: 'target' },
-    { id: 'loans', label: copy(theme, 'Damage Control', 'Damage Report'), sub: 'Debt payoff plan', icon: 'card' },
+    { id: 'goals', label: 'Goals', sub: 'Savings goals and contributions', icon: 'target' },
+    { id: 'loans', label: 'Loans', sub: 'Debt payoff plan', icon: 'card' },
     { id: 'bills', label: 'Bills', sub: 'Upcoming and recurring', icon: 'calendar' },
-    { id: 'receivables', label: 'Collections', sub: 'Money owed to you', icon: 'wallet' },
-    { id: 'accounts', label: copy(theme, 'Money Pots', 'Stashes'), sub: 'Balances and transfers', icon: 'building' },
-    { id: 'summaries', label: copy(theme, 'Money Tea', 'The Playbook'), sub: 'Monthly breakdown and history', icon: 'empire' },
+    { id: 'receivables', label: 'Receivables', sub: 'Money owed to you', icon: 'wallet' },
+    { id: 'accounts', label: 'Accounts', sub: 'Balances and transfers', icon: 'building' },
+    { id: 'summaries', label: 'Summary', sub: 'Monthly breakdown and history', icon: 'empire' },
   ];
   return (
     <>
       <NetWorthScreen />
       <section className="section">
-        <div className="section-head"><h2>Plan the next move</h2></div>
+        <div className="section-head"><h2>Planning</h2></div>
         <div className="list">
           {rows.map((row) => (
             <button key={row.id} className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => onNavigate(row.id)}>

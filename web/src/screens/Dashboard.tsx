@@ -13,6 +13,13 @@ import {
 import type { Transaction } from '../types';
 import { TransactionModal, TransferModal } from './Forms';
 
+const ACCOUNT_TYPE_LABELS: Record<string, string> = {
+  checking: 'Checking',
+  savings: 'Savings',
+  cash: 'Cash',
+  creditCard: 'Credit card',
+};
+
 export function DashboardScreen({
   onOpenGoals,
   onOpenAccounts,
@@ -65,7 +72,7 @@ export function DashboardScreen({
     .slice(0, 4);
 
   const eyebrow = `MONEYFLO · ${monthLabel(month).toUpperCase()}`;
-  const greeting = copy(activeTheme, `Hey bestie, ${profileName}`, `What's good, ${profileName}`);
+  const greeting = `Welcome back, ${profileName}`;
   const baseCurrency = household?.baseCurrency ?? 'CAD';
 
   return (
@@ -79,7 +86,7 @@ export function DashboardScreen({
           <h1>{greeting}</h1>
           <div className="hero-sub">Household currency: {baseCurrency}</div>
           <div className="hero-bottom">
-            <div className="hero-label">{copy(activeTheme, 'Leftover', 'Left to stack')}</div>
+            <div className="hero-label">Leftover</div>
             <div className="hero-amount">{formatMoney(leftover.amountMinor, leftover.currency)}</div>
           </div>
         </div>
@@ -89,15 +96,15 @@ export function DashboardScreen({
 
       <div className="stat-grid" style={{ marginTop: 14 }}>
         <div className="card stat">
-          <span className="stat-label">{copy(activeTheme, 'Cash in', 'Stacked')}</span>
+          <span className="stat-label">Income</span>
           <span className="stat-value income">{formatMoney(displayAmount(income).amountMinor, displayCurrency)}</span>
         </div>
         <div className="card stat">
-          <span className="stat-label">{copy(activeTheme, 'Spent', 'Burned')}</span>
+          <span className="stat-label">Spent</span>
           <span className="stat-value expense">{formatMoney(displayAmount(expenses).amountMinor, displayCurrency)}</span>
         </div>
         <div className="card stat">
-          <span className="stat-label">{copy(activeTheme, 'Leftover', 'Left to stack')}</span>
+          <span className="stat-label">Leftover</span>
           <span className="stat-value">{formatMoney(leftover.amountMinor, leftover.currency)}</span>
         </div>
       </div>
@@ -107,17 +114,17 @@ export function DashboardScreen({
           <span className="action-icon">
             <Icon name="plus" size={17} />
           </span>
-          {copy(activeTheme, 'Money move', 'Make a move')}
+          Add Transaction
         </button>
         <button className="action-secondary" onClick={() => setShowTransfer(true)}>
           <Icon name="transfer" size={19} />
-          {copy(activeTheme, 'Shuffle', 'Move money')}
+          Transfer
         </button>
       </div>
 
       <section className="section">
         <div className="section-head">
-          <h2>{copy(activeTheme, 'Big dream funds', 'Stack Season')}</h2>
+          <h2>Savings Goals</h2>
           <button className="link-button" onClick={onOpenGoals}>
             See all
           </button>
@@ -127,10 +134,10 @@ export function DashboardScreen({
             <span className="icon-tile symbol">◎</span>
             <span>
               <strong style={{ display: 'block', fontSize: 14 }}>
-                {copy(activeTheme, 'Start a dream fund', 'Start a stack')}
+                Add a goal
               </strong>
               <span className="tiny muted">
-                {copy(activeTheme, 'Future you says thank you', 'Future you will respect the move.')}
+                Set a target and track your progress.
               </span>
             </span>
           </button>
@@ -161,7 +168,7 @@ export function DashboardScreen({
 
       <section className="section">
         <div className="section-head">
-          <h2>{copy(activeTheme, 'Money pots', 'Stashes')}</h2>
+          <h2>Accounts</h2>
           <button className="link-button" onClick={onOpenAccounts}>
             Manage
           </button>
@@ -173,9 +180,9 @@ export function DashboardScreen({
             </span>
             <span>
               <strong style={{ display: 'block', fontSize: 14 }}>
-                {copy(activeTheme, 'No money pots yet', 'No stashes yet')}
+                No accounts yet
               </strong>
-              <span className="tiny muted">Create one from More → Stashes.</span>
+              <span className="tiny muted">Add your first account.</span>
             </span>
           </button>
         ) : (
@@ -188,7 +195,7 @@ export function DashboardScreen({
                 <span className="row-main">
                   <span className="row-title">{account.name}</span>
                   <span className="row-sub">
-                    {account.type} · {account.currency}
+                    {ACCOUNT_TYPE_LABELS[account.type] ?? account.type} · {account.currency}
                   </span>
                 </span>
                 <span className="row-amount">{formatMoney(balanceMinor, account.currency)}</span>
@@ -200,14 +207,14 @@ export function DashboardScreen({
 
       <section className="section">
         <div className="section-head">
-          <h2>{copy(activeTheme, 'Latest money moves', 'Recent moves')}</h2>
+          <h2>Recent Transactions</h2>
           <button className="link-button" onClick={onOpenMoves}>
             See all
           </button>
         </div>
         {scopedTransactions.length === 0 ? (
           <div className="card empty">
-            No moves yet. Add your first one above.
+            No transactions yet. Add your first one above.
           </div>
         ) : (
           <div className="list">

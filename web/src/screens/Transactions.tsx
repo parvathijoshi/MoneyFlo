@@ -38,11 +38,11 @@ export function TransactionsScreen() {
   );
 
   const deleteRow = async (transaction: Transaction) => {
-    if (!window.confirm('Delete this move? The balance will be restored.')) return;
+    if (!window.confirm('Delete this transaction? The balance will be restored.')) return;
     try {
       await deleteTransaction(transaction.id);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Could not delete this move.');
+      window.alert(error instanceof Error ? error.message : 'Could not delete this transaction.');
     }
   };
 
@@ -51,9 +51,9 @@ export function TransactionsScreen() {
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
           <div className="eyebrow">LEDGER</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>{copy(theme, 'Receipts', 'Moves')}</h2>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Transactions</h2>
         </div>
-        <button className="icon-button" onClick={() => { setEditing(null); setShowForm(true); }} aria-label="Add move">
+        <button className="icon-button" onClick={() => { setEditing(null); setShowForm(true); }} aria-label="Add transaction">
           <Icon name="plus" size={18} />
         </button>
       </div>
@@ -82,7 +82,7 @@ export function TransactionsScreen() {
 
       <div className="list" style={{ marginTop: 14 }}>
         {rows.length === 0 ? (
-          <div className="card empty">No moves match these filters.</div>
+          <div className="card empty">No transactions match these filters.</div>
         ) : (
           rows.map((transaction) => {
             const account = accounts.find((item) => item.id === transaction.accountId);
