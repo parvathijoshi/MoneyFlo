@@ -84,7 +84,6 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordBusy, setPasswordBusy] = useState(false);
-  const hasPassword = user?.providerData.some((provider) => provider.providerId === 'password') ?? false;
 
   const savePassword = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -103,11 +102,7 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
       await setPassword(newPassword);
       setNewPassword('');
       setConfirmPassword('');
-      setPasswordMessage(
-        hasPassword
-          ? 'Password updated.'
-          : 'Password saved. You can now use email and password to sign in, including on the native iOS app.'
-      );
+      setPasswordMessage('Password updated.');
     } catch (passwordSaveError) {
       setPasswordError(passwordSaveError instanceof Error ? passwordSaveError.message : 'Could not save this password.');
     } finally {
@@ -211,13 +206,11 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
         <div className="section-head"><h2>Sign-in password</h2></div>
         <div className="card" style={{ padding: 15 }}>
           <div className="tiny muted" style={{ marginBottom: 10 }}>
-            {hasPassword
-              ? 'Change the password used for email sign-in.'
-              : 'Add a password so this Google account can also sign in to the native iOS app with email and password.'}
+            Change the password used for email sign-in on the web and native apps.
           </div>
           <form className="form-grid" onSubmit={savePassword}>
             <div className="field">
-              <label>{hasPassword ? 'New password' : 'Create a password'}</label>
+              <label>New password</label>
               <input
                 type="password"
                 autoComplete="new-password"

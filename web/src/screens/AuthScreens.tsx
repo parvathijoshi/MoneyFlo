@@ -5,31 +5,12 @@ import { copy } from '../theme';
 import type { CurrencyCode, ThemeID } from '../types';
 
 export function AuthScreen() {
-  const { signIn, signUp, signInWithGoogle, theme, error: appError } = useApp();
+  const { signIn, signUp, theme, setAuthTheme } = useApp();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const displayedError = error ?? appError;
-  const iosStandalone =
-    (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) &&
-    (window.matchMedia('(display-mode: standalone)').matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true);
-
-  const googleSignIn = async () => {
-    setError(null);
-    setGoogleBusy(true);
-    try {
-      await signInWithGoogle();
-    } catch (authError) {
-      setError(authError instanceof Error ? authError.message : 'Could not sign in with Google.');
-    } finally {
-      setGoogleBusy(false);
-    }
-  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -49,10 +30,33 @@ export function AuthScreen() {
     <div className="auth-shell">
       <div className="auth-card">
         <div className="auth-art">
+          <img
+            className="auth-couple"
+            src={`${import.meta.env.BASE_URL}art/couple.png`}
+            alt=""
+            aria-hidden="true"
+          />
           <div className="auth-art-copy">
-            <strong>{copy(theme, 'Your money, together.', 'Run the household like a syndicate.')}</strong>
-            <span>{copy(theme, 'A private ledger for two.', 'Black, gold, and a shared ledger for two.')}</span>
+            <strong>{copy(theme, 'Your money, together.', 'Run it like a syndicate.')}</strong>
+            <span>{copy(theme, 'A private ledger for two.', 'Black, gold, one shared ledger.')}</span>
           </div>
+        </div>
+
+        <div className="auth-theme-switch" aria-label="Login theme">
+          <button
+            type="button"
+            className={theme === 'blush' ? 'active' : ''}
+            onClick={() => setAuthTheme('blush')}
+          >
+            Blush
+          </button>
+          <button
+            type="button"
+            className={theme === 'neonSyndicate' ? 'active' : ''}
+            onClick={() => setAuthTheme('neonSyndicate')}
+          >
+            Neon Syndicate
+          </button>
         </div>
 
         <div className="auth-tabs">
@@ -63,29 +67,6 @@ export function AuthScreen() {
             Create account
           </button>
         </div>
-
-        {iosStandalone ? (
-          <div className="info-banner" style={{ marginTop: 14 }}>
-            Google sign-in cannot return to the iPhone Home Screen app. Open{' '}
-            <a href="https://moneyflo-household.web.app" target="_blank" rel="noreferrer">
-              the site in Safari
-            </a>
-            , sign in with Google, and create a password in Settings. Then use email and password here.
-          </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="secondary-button google-button"
-              onClick={() => void googleSignIn()}
-              disabled={busy || googleBusy}
-            >
-              {googleBusy ? <span className="spinner" /> : <span className="google-g">G</span>}
-              Continue with Google
-            </button>
-            <div className="auth-divider"><span>or use email</span></div>
-          </>
-        )}
 
         <form className="form-grid" onSubmit={submit}>
           <Field label="Email">
@@ -109,7 +90,7 @@ export function AuthScreen() {
               minLength={6}
             />
           </Field>
-          {displayedError ? <div className="error-banner">{displayedError}</div> : null}
+          {error ? <div className="error-banner">{error}</div> : null}
           <button className="primary-button" type="submit" disabled={busy}>
             {busy ? <span className="spinner" /> : null}
             {mode === 'signup' ? 'Create account' : 'Sign in'}
@@ -156,7 +137,13 @@ export function HouseholdSetupScreen() {
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <div className="auth-art" style={{ height: 120 }}>
+        <div className="auth-art" style={{ height: 140 }}>
+          <img
+            className="auth-couple"
+            src={`${import.meta.env.BASE_URL}art/couple.png`}
+            alt=""
+            aria-hidden="true"
+          />
           <div className="auth-art-copy">
             <strong>Set up your household</strong>
             <span>One shared ledger, two private profiles.</span>
