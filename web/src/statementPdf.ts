@@ -419,6 +419,58 @@ function buildRows(
   return { rows, kind, warning };
 }
 
+
+export interface PastedStatementRow {
+  date: Date;
+  description: string;
+  amountMinor: number;
+  type: EntryType;
+  sourceCategory: string;
+}
+
+/** Parse the common Date / Vendor / Amount / Category table format. */
+export function parsePastedTransactions(text: string): PastedStatementRow[] {
+  const rows: PastedStatementRow[] = [];
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  for (const line of lines) {
+    if (/^date\b/i.test(line)) continue;
+    if (/date.*(amount|category)/i.test(line) && /\$|amount/i.test(line)) continue;
+
+    let match = line.match(/^(\d{4})-([01]?\d)-([0-3]?\d)\s+(.+?)\s+(-?\$?\d[\d,]*\.\d{2})\s+(.+)$/);
+    let date: Date | null = null;
+    let description = '';
+    let amountText = '';
+    let sourceCategory = '';
+    if (match) {
+      date = safeDate(Number(match[1]), Number(match[2]), Number(match[3]), true, Number(match[1]));
+      description = match[4];
+      amountText = match[5];
+      sourceCategory = match[6];
+    } else {
+      match = line.match(/^([01]?\d)[-/]([0-3]?\d)[-/](\d{2,4})\s+(.+?)\s+(-?\$?\d[\d,]*\.\d{2})\s+(.+)$/);
+      if (!match) continue;
+      let year = Number(match[3]);
+      if (match[3].length === 2) year += year >= 70 ? 1900 : 2000;
+      date = safeDate(year, Number(match[1]), Number(match[2]), true, year);
+      description = match[4];
+      amountText = match[5];
+      sourceCategory = match[6];
+    }
+    if (!date) continue;
+    const negative = amountText.trim().startsWith('-');
+    const amountMinor = Math.abs(minor(amountText));
+    if (amountMinor <= 0) continue;
+    rows.push({
+      date,
+      description: normalizeLine(description).slice(0, 140),
+      amountMinor,
+      type: negative ? 'income' : 'expense',
+      sourceCategory: normalizeLine(sourceCategory),
+    });
+  }
+  return rows;
+}
+
 function groupItemsIntoLines(items: TextItemLike[]): string[] {
   const sorted = items
     .filter((item) => item.str && item.str.trim())
