@@ -1,5 +1,5 @@
 /* MoneyFlo PWA shell cache. Firestore handles its own offline cache. */
-const CACHE = 'moneyflo-shell-v5';
+const CACHE = 'moneyflo-shell-v6';
 // Works at the domain root (Firebase) and under a path (GitHub Pages).
 const BASE = new URL(self.registration.scope).pathname;
 const INDEX = `${BASE}index.html`;
