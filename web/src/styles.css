@@ -703,6 +703,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .field label {
@@ -717,6 +718,8 @@ a {
 .field select,
 .field textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px 13px;
@@ -732,8 +735,19 @@ a {
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.field-row > * {
+  min-width: 0;
+}
+
+/* Date inputs and account selects have wide intrinsic widths on mobile. */
+@media (max-width: 480px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .segmented {
