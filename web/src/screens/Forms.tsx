@@ -135,21 +135,19 @@ export function TransactionModal({
             required
           />
         </Field>
-        <div className="field-row">
-          <Field label="Date">
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-          </Field>
-          <Field label="Account">
-            <select value={accountId} onChange={(event) => setAccountId(event.target.value)}>
-              <option value="">Choose</option>
-              {accounts.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} ({item.currency})
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
+        <Field label="Date">
+          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+        </Field>
+        <Field label="Account">
+          <select value={accountId} onChange={(event) => setAccountId(event.target.value)}>
+            <option value="">Choose</option>
+            {accounts.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} ({item.currency})
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label="Category">
           <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
             <option value="">Choose</option>
