@@ -51,6 +51,8 @@ export interface Account {
   type: AccountType;
   currency: CurrencyCode;
   openingBalanceMinor: number;
+  /** Balance date. Transactions before this date are assumed included in the opening balance. */
+  openingDate?: Date | null;
   adjustmentMinor?: number | null;
   ownerId: string;
   createdAt: Date;

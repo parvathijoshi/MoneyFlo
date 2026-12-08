@@ -5,6 +5,15 @@ import { copy } from '../theme';
 import { formatMoney } from '../money';
 import type { Account, AccountType, CurrencyCode } from '../types';
 
+function dateInput(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function fromDateInput(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, (month || 1) - 1, day || 1, 12, 0, 0);
+}
+
 const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
   { value: 'checking', label: 'Checking' },
   { value: 'savings', label: 'Savings' },
@@ -236,6 +245,9 @@ function AccountModal({ account, onClose }: { account?: Account; onClose: () => 
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking');
   const [currency, setCurrency] = useState<CurrencyCode>(account?.currency ?? 'CAD');
   const [opening, setOpening] = useState(account ? String(account.openingBalanceMinor / 100) : '');
+  const [openingDate, setOpeningDate] = useState(
+    dateInput(account?.openingDate ?? account?.createdAt ?? new Date())
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -248,9 +260,9 @@ function AccountModal({ account, onClose }: { account?: Account; onClose: () => 
       if (!Number.isFinite(value)) throw new Error('Enter a valid opening balance.');
       const openingBalanceMinor = Math.round(value * 100);
       if (account) {
-        await updateAccount(account.id, { name, type, openingBalanceMinor });
+        await updateAccount(account.id, { name, type, openingBalanceMinor, openingDate: fromDateInput(openingDate) });
       } else {
-        await addAccount({ name, type, currency, openingBalanceMinor });
+        await addAccount({ name, type, currency, openingBalanceMinor, openingDate: fromDateInput(openingDate) });
       }
       onClose();
     } catch (submitError) {
@@ -288,6 +300,13 @@ function AccountModal({ account, onClose }: { account?: Account; onClose: () => 
         <div className="field">
           <label>Opening balance</label>
           <input type="number" inputMode="decimal" step="0.01" value={opening} onChange={(event) => setOpening(event.target.value)} placeholder="0.00" />
+        </div>
+        <div className="field">
+          <label>Opening balance date</label>
+          <input type="date" value={openingDate} onChange={(event) => setOpeningDate(event.target.value)} required />
+          <div className="tiny muted" style={{ marginTop: 6 }}>
+            Transactions before this date stay in the ledger but do not change this account balance.
+          </div>
         </div>
         {error ? <div className="error-banner">{error}</div> : null}
         <button className="primary-button" type="submit" disabled={busy}>
