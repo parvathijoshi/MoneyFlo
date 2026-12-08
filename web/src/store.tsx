@@ -227,11 +227,12 @@ interface AppContextValue {
   setTheme: (theme: ThemeID) => Promise<void>;
   setAuthTheme: (theme: ThemeID) => void;
   setDisplayCurrency: (currency: CurrencyCode) => Promise<void>;
+  updateDisplayName: (name: string) => Promise<void>;
   toggleReminders: (enabled: boolean) => Promise<void>;
   addAccount: (input: { name: string; type: Account['type']; currency: CurrencyCode; openingBalanceMinor: number; openingDate?: Date }) => Promise<void>;
   updateAccount: (id: string, input: { name: string; type: Account['type']; openingBalanceMinor: number; openingDate?: Date }) => Promise<void>;
   deleteAccount: (id: string) => Promise<void>;
-  addCategory: (input: { name: string; type: EntryType; emoji?: string }) => Promise<void>;
+  addCategory: (input: { name: string; type: EntryType; emoji?: string }) => Promise<Category>;
   deleteCategory: (id: string) => Promise<void>;
   addTransaction: (input: {
     type: EntryType;
@@ -776,6 +777,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const updateDisplayName = useCallback(
+    async (name: string) => {
+      const uid = userRef.current?.uid;
+      const householdID = householdIDRef.current;
+      if (!uid || !householdID) return;
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error('Enter a display name.');
+      await updateDoc(doc(db, 'households', householdID, 'members', uid), {
+        displayName: trimmed.slice(0, 40),
+      });
+    },
+    []
+  );
+
   const setDisplayCurrency = useCallback(
     async (currency: CurrencyCode) => {
       const uid = userRef.current?.uid;
@@ -937,6 +952,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         active: true,
       };
       await setDoc(doc(db, 'households', householdID, 'categories', category.id), toFirestore(category) as Record<string, unknown>);
+      return category;
     },
     [categories, requireSession]
   );
@@ -1757,6 +1773,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTheme,
     setAuthTheme,
     setDisplayCurrency,
+    updateDisplayName,
     toggleReminders,
     addAccount,
     updateAccount,

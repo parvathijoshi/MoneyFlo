@@ -4,6 +4,7 @@ import { useApp } from '../store';
 import { categoryEmoji, categoryName } from '../theme';
 import { formatMoney } from '../money';
 import {
+  parsePastedTransactions,
   parseStatementPdf,
   recalculateDuplicates,
   type StatementParseResult,
@@ -21,8 +22,11 @@ function fromInput(value: string): Date {
 }
 
 export function StatementImportScreen() {
-  const { theme, accounts, categories, transactions, addTransaction } = useApp();
+  const { theme, accounts, categories, transactions, addCategory, addTransaction } = useApp();
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
+  const [mode, setMode] = useState<'pdf' | 'paste'>('pdf');
+  const [pasteText, setPasteText] = useState('');
+  const [extraCategories, setExtraCategories] = useState<Category[]>([]);
   const [fileName, setFileName] = useState('');
   const [rows, setRows] = useState<StatementRow[]>([]);
   const [rawLines, setRawLines] = useState<string[]>([]);
@@ -43,13 +47,18 @@ export function StatementImportScreen() {
     .reduce((sum, row) => sum + row.amountMinor, 0);
   const currency = account?.currency ?? 'CAD';
 
+  const allCategories = useMemo(() => {
+    const map = new Map<string, Category>();
+    for (const category of [...categories, ...extraCategories]) map.set(category.id, category);
+    return [...map.values()];
+  }, [categories, extraCategories]);
   const expenseCategories = useMemo(
-    () => categories.filter((category) => category.type === 'expense' && category.active),
-    [categories]
+    () => allCategories.filter((category) => category.type === 'expense' && category.active),
+    [allCategories]
   );
   const incomeCategories = useMemo(
-    () => categories.filter((category) => category.type === 'income' && category.active),
-    [categories]
+    () => allCategories.filter((category) => category.type === 'income' && category.active),
+    [allCategories]
   );
 
   const setRow = (id: string, patch: Partial<StatementRow>) => {
@@ -113,6 +122,80 @@ export function StatementImportScreen() {
     }
   };
 
+  const changeMode = (next: 'pdf' | 'paste') => {
+    setMode(next);
+    setRows([]);
+    setRawLines([]);
+    setWarning(null);
+    setError(null);
+    setSuccess(null);
+    setFileName('');
+  };
+
+  const parsePaste = async () => {
+    if (!account) {
+      setError('Choose an account before importing.');
+      return;
+    }
+    const parsed = parsePastedTransactions(pasteText);
+    if (parsed.length === 0) {
+      setError('No rows found. Use: Date, Store / Vendor, $ Amount, Category.');
+      return;
+    }
+    setError(null);
+    setSuccess(null);
+    setWarning(null);
+    setParsing(true);
+    try {
+      const categoryMap = new Map<string, Category>();
+      const created: Category[] = [];
+      for (const category of allCategories) {
+        categoryMap.set(`${category.type}:${category.name.trim().toLowerCase()}`, category);
+      }
+      for (const row of parsed) {
+        const sourceName = row.sourceCategory.trim() || 'Miscellaneous';
+        const key = `${row.type}:${sourceName.toLowerCase()}`;
+        if (categoryMap.has(key)) continue;
+        const existing = allCategories.find(
+          (category) =>
+            category.type === row.type &&
+            category.name.trim().toLowerCase() === sourceName.toLowerCase()
+        );
+        if (existing) {
+          categoryMap.set(key, existing);
+          continue;
+        }
+        const createdCategory = await addCategory({ name: sourceName, type: row.type });
+        created.push(createdCategory);
+        categoryMap.set(key, createdCategory);
+      }
+      if (created.length > 0) setExtraCategories((current) => [...current, ...created]);
+      const mapped: StatementRow[] = parsed.map((row) => {
+        const category = categoryMap.get(
+          `${row.type}:${(row.sourceCategory.trim() || 'Miscellaneous').toLowerCase()}`
+        );
+        return {
+          id: crypto.randomUUID(),
+          date: row.date,
+          description: row.description,
+          amountMinor: row.amountMinor,
+          type: row.type,
+          categoryId: category?.id ?? '',
+          include: Boolean(category),
+          likelyTransfer: false,
+          possibleDuplicate: false,
+        };
+      });
+      setRows(recalculateDuplicates(mapped, accountId, transactions));
+      setRawLines(pasteText.split(/\r?\n/).filter(Boolean));
+      setFileName('Pasted list');
+    } catch (parseError) {
+      setError(parseError instanceof Error ? parseError.message : 'Could not prepare those rows.');
+    } finally {
+      setParsing(false);
+    }
+  };
+
   const importSelected = async () => {
     if (!account) {
       setError('Choose an account first.');
@@ -137,7 +220,7 @@ export function StatementImportScreen() {
           accountId: account.id,
           categoryId: row.categoryId,
           description: row.description || 'Statement item',
-          note: 'Imported from PDF statement',
+          note: mode === 'paste' ? 'Imported from pasted statement' : 'Imported from PDF statement',
         });
         imported += 1;
         importedIds.add(row.id);
@@ -162,7 +245,7 @@ export function StatementImportScreen() {
       <div className="section-head" style={{ marginTop: 18 }}>
         <div>
           <div className="eyebrow">STATEMENTS</div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Import a PDF</h2>
+          <h2 style={{ margin: '4px 0 0', fontSize: 24 }}>Import Transactions</h2>
         </div>
       </div>
 
@@ -179,10 +262,46 @@ export function StatementImportScreen() {
           </select>
         </div>
         <div className="tiny muted" style={{ marginTop: 8 }}>
-          Amounts on the statement are treated as {currency}. Nothing leaves this device — the PDF is parsed in your browser.
+          Amounts are treated as {currency}. PDFs and pasted rows are processed in your browser.
         </div>
       </div>
 
+      <div className="segmented" style={{ marginBottom: 12 }}>
+        <button type="button" className={mode === 'pdf' ? 'active' : ''} onClick={() => changeMode('pdf')}>
+          PDF file
+        </button>
+        <button type="button" className={mode === 'paste' ? 'active' : ''} onClick={() => changeMode('paste')}>
+          Paste rows
+        </button>
+      </div>
+
+      {mode === 'paste' ? (
+        <div className="card" style={{ padding: 15, marginBottom: 14 }}>
+          <div className="field">
+            <label>Paste transactions</label>
+            <textarea
+              rows={7}
+              value={pasteText}
+              onChange={(event) => setPasteText(event.target.value)}
+              placeholder={'Date (MM-DD-YYYY)    Store / Vendor    $ Amount    Category\n10-01-2026    Rent    $475.00    Room Rent'}
+              style={{ resize: 'vertical', minHeight: 150 }}
+            />
+          </div>
+          <div className="tiny muted" style={{ marginTop: 8 }}>
+            Categories that do not exist yet will be created. A negative amount is imported as income.
+          </div>
+          <button
+            type="button"
+            className="secondary-button"
+            style={{ marginTop: 12 }}
+            onClick={() => void parsePaste()}
+            disabled={parsing || !pasteText.trim() || !account}
+          >
+            {parsing ? <span className="spinner" /> : null}
+            Parse rows
+          </button>
+        </div>
+      ) : (
       <div className={`statement-drop ${parsing ? 'busy' : ''}`}>
         <input
           ref={fileRef}
@@ -204,6 +323,7 @@ export function StatementImportScreen() {
           {fileName ? fileName : 'Credit card or debit statement · text-based PDF'}
         </div>
       </div>
+      )}
 
       {error ? <div className="error-banner">{error}</div> : null}
       {warning ? <div className="info-banner">{warning}</div> : null}
@@ -232,7 +352,7 @@ export function StatementImportScreen() {
           <div className="list">
             {rows.map((row) => {
               const rowCategories = row.type === 'expense' ? expenseCategories : incomeCategories;
-              const category = categories.find((item: Category) => item.id === row.categoryId);
+              const category = allCategories.find((item: Category) => item.id === row.categoryId);
               return (
                 <div className={`card statement-row ${row.include ? '' : 'excluded'}`} key={row.id}>
                   <div className="statement-row-head">

@@ -67,6 +67,7 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
     setTheme,
     displayCurrency,
     setDisplayCurrency,
+    updateDisplayName,
     currentMember,
     partner,
     toggleReminders,
@@ -85,6 +86,25 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const [displayName, setDisplayName] = useState(currentMember?.displayName ?? '');
+  const [nameMessage, setNameMessage] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [nameBusy, setNameBusy] = useState(false);
+
+  const saveDisplayName = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setNameError(null);
+    setNameMessage(null);
+    setNameBusy(true);
+    try {
+      await updateDisplayName(displayName);
+      setNameMessage('Display name updated.');
+    } catch (error) {
+      setNameError(error instanceof Error ? error.message : 'Could not update your name.');
+    } finally {
+      setNameBusy(false);
+    }
+  };
 
   const savePassword = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -140,6 +160,30 @@ export function SettingsScreen({ onNavigate }: { onNavigate: (screen: string) =>
           </div>
         </div>
       </div>
+
+      <section className="section">
+        <div className="section-head"><h2>Profile</h2></div>
+        <div className="card" style={{ padding: 15 }}>
+          <form className="form-grid" onSubmit={saveDisplayName}>
+            <div className="field">
+              <label>Display name</label>
+              <input
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                placeholder="Your name"
+                maxLength={40}
+                required
+              />
+            </div>
+            {nameMessage ? <div className="info-banner">{nameMessage}</div> : null}
+            {nameError ? <div className="error-banner">{nameError}</div> : null}
+            <button className="secondary-button" type="submit" disabled={nameBusy || !displayName.trim()}>
+              {nameBusy ? <span className="spinner" /> : null}
+              Save name
+            </button>
+          </form>
+        </div>
+      </section>
 
       <section className="section">
         <div className="section-head"><h2>Appearance</h2></div>
