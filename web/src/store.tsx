@@ -94,7 +94,7 @@ const DEFAULT_CATEGORIES: Omit<Category, 'ownerId'>[] = [
 const dateKeysByCollection: Record<string, string[]> = {
   household: ['createdAt', 'activityStartedAt'],
   members: ['createdAt'],
-  accounts: ['createdAt', 'updatedAt'],
+  accounts: ['createdAt', 'updatedAt', 'openingDate'],
   categories: [],
   transactions: ['date', 'rateTimestamp', 'createdAt', 'updatedAt'],
   transfers: ['date', 'rateTimestamp', 'createdAt', 'updatedAt'],
@@ -228,8 +228,8 @@ interface AppContextValue {
   setAuthTheme: (theme: ThemeID) => void;
   setDisplayCurrency: (currency: CurrencyCode) => Promise<void>;
   toggleReminders: (enabled: boolean) => Promise<void>;
-  addAccount: (input: { name: string; type: Account['type']; currency: CurrencyCode; openingBalanceMinor: number }) => Promise<void>;
-  updateAccount: (id: string, input: { name: string; type: Account['type']; openingBalanceMinor: number }) => Promise<void>;
+  addAccount: (input: { name: string; type: Account['type']; currency: CurrencyCode; openingBalanceMinor: number; openingDate?: Date }) => Promise<void>;
+  updateAccount: (id: string, input: { name: string; type: Account['type']; openingBalanceMinor: number; openingDate?: Date }) => Promise<void>;
   deleteAccount: (id: string) => Promise<void>;
   addCategory: (input: { name: string; type: EntryType; emoji?: string }) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
@@ -857,7 +857,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addAccount = useCallback(
-    async (input: { name: string; type: Account['type']; currency: CurrencyCode; openingBalanceMinor: number }) => {
+    async (input: { name: string; type: Account['type']; currency: CurrencyCode; openingBalanceMinor: number; openingDate?: Date }) => {
       const { uid, householdID } = requireSession();
       const name = input.name.trim();
       if (!name) throw new Error('Enter an account name.');
@@ -871,6 +871,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         type: input.type,
         currency: input.currency,
         openingBalanceMinor: input.openingBalanceMinor,
+        openingDate: input.openingDate ?? now,
         adjustmentMinor: null,
         ownerId: uid,
         createdAt: now,
@@ -882,7 +883,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const updateAccount = useCallback(
-    async (id: string, input: { name: string; type: Account['type']; openingBalanceMinor: number }) => {
+    async (id: string, input: { name: string; type: Account['type']; openingBalanceMinor: number; openingDate?: Date }) => {
       const { uid, householdID } = requireSession();
       const existing = accounts.find((account) => account.id === id);
       if (!existing) return;
@@ -891,6 +892,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         name: input.name.trim(),
         type: input.type,
         openingBalanceMinor: input.openingBalanceMinor,
+        openingDate: Timestamp.fromDate(input.openingDate ?? existing.openingDate ?? existing.createdAt),
         updatedAt: Timestamp.fromDate(new Date()),
       });
     },

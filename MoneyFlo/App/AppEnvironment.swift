@@ -2157,10 +2157,10 @@ final class AppEnvironment {
         ]
 
         let accounts = [
-            Account(id: "acct-cad-checking", name: "Everyday Checking", type: .checking, currency: .CAD, openingBalanceMinor: 250_000, ownerId: memberA, createdAt: now, updatedAt: now),
-            Account(id: "acct-cad-savings", name: "Savings", type: .savings, currency: .CAD, openingBalanceMinor: 500_000, ownerId: memberA, createdAt: now, updatedAt: now),
-            Account(id: "acct-cad-credit", name: "Visa Rewards", type: .creditCard, currency: .CAD, openingBalanceMinor: -45_000, ownerId: memberA, createdAt: now, updatedAt: now),
-            Account(id: "acct-inr-savings", name: "India Savings", type: .savings, currency: .INR, openingBalanceMinor: 10_000_000, ownerId: memberB, createdAt: now, updatedAt: now)
+            Account(id: "acct-cad-checking", name: "Everyday Checking", type: .checking, currency: .CAD, openingBalanceMinor: 250_000, openingDate: now.addingTimeInterval(-30 * 86_400), ownerId: memberA, createdAt: now, updatedAt: now),
+            Account(id: "acct-cad-savings", name: "Savings", type: .savings, currency: .CAD, openingBalanceMinor: 500_000, openingDate: now.addingTimeInterval(-30 * 86_400), ownerId: memberA, createdAt: now, updatedAt: now),
+            Account(id: "acct-cad-credit", name: "Visa Rewards", type: .creditCard, currency: .CAD, openingBalanceMinor: -45_000, openingDate: now.addingTimeInterval(-30 * 86_400), ownerId: memberA, createdAt: now, updatedAt: now),
+            Account(id: "acct-inr-savings", name: "India Savings", type: .savings, currency: .INR, openingBalanceMinor: 10_000_000, openingDate: now.addingTimeInterval(-30 * 86_400), ownerId: memberB, createdAt: now, updatedAt: now)
         ]
 
         let categories = [

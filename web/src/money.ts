@@ -86,6 +86,12 @@ export function initials(name: string): string {
   return name.trim().slice(0, 1).toUpperCase() || 'M';
 }
 
+function startOfDay(date: Date): number {
+  const copy = new Date(date);
+  copy.setHours(0, 0, 0, 0);
+  return copy.getTime();
+}
+
 export function accountBalances(
   accounts: Account[],
   transactions: Transaction[],
@@ -94,11 +100,17 @@ export function accountBalances(
 ): AccountBalance[] {
   return accounts.map((account) => {
     let balance = account.openingBalanceMinor + (account.adjustmentMinor ?? 0);
+    const openingSource =
+      account.openingDate instanceof Date && !Number.isNaN(account.openingDate.getTime())
+        ? account.openingDate
+        : account.createdAt;
+    const openingDay = startOfDay(openingSource);
     for (const tx of transactions) {
-      if (tx.accountId !== account.id) continue;
+      if (tx.accountId !== account.id || tx.date.getTime() < openingDay) continue;
       balance += tx.type === 'income' ? tx.amountMinor : -tx.amountMinor;
     }
     for (const transfer of transfers) {
+      if (transfer.date.getTime() < openingDay) continue;
       if (transfer.sourceAccountId === account.id) {
         balance -= transfer.sourceAmountMinor;
       }
@@ -107,7 +119,7 @@ export function accountBalances(
       }
     }
     for (const adjustment of adjustments) {
-      if (adjustment.accountId === account.id) {
+      if (adjustment.accountId === account.id && adjustment.date.getTime() >= openingDay) {
         balance += adjustment.amountMinor;
       }
     }

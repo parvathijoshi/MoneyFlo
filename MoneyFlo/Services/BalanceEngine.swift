@@ -14,8 +14,9 @@ enum BalanceEngine {
         adjustments: [AccountAdjustment] = []
     ) -> Int {
         var balance = account.openingBalanceMinor + (account.adjustmentMinor ?? 0)
+        let openingDay = Calendar.current.startOfDay(for: account.openingDate ?? account.createdAt)
 
-        for transaction in transactions where transaction.accountId == account.id {
+        for transaction in transactions where transaction.accountId == account.id && transaction.date >= openingDay {
             switch transaction.type {
             case .income:
                 balance += transaction.amountMinor
@@ -24,7 +25,7 @@ enum BalanceEngine {
             }
         }
 
-        for transfer in transfers {
+        for transfer in transfers where transfer.date >= openingDay {
             if transfer.sourceAccountId == account.id {
                 balance -= transfer.sourceAmountMinor
             }
@@ -33,7 +34,7 @@ enum BalanceEngine {
             }
         }
 
-        for adjustment in adjustments where adjustment.accountId == account.id {
+        for adjustment in adjustments where adjustment.accountId == account.id && adjustment.date >= openingDay {
             balance += adjustment.amountMinor
         }
 
