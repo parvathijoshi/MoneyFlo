@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Icon, Progress, ScopeSwitch } from '../components';
 import { useApp } from '../store';
-import { categoryName, categoryEmoji, copy, goalEmoji } from '../theme';
+import { categoryName, categoryEmoji, goalEmoji } from '../theme';
 import {
   formatMoney,
   formatSignedMoney,
@@ -32,9 +32,7 @@ export function DashboardScreen({
   onOpenChat: () => void;
 }) {
   const {
-    theme: activeTheme,
     profileName,
-    currentMember,
     household,
     scopeOwnerIds,
     transactions,
@@ -43,7 +41,6 @@ export function DashboardScreen({
     balances,
     displayAmount,
     displayCurrency,
-    profileScope,
   } = useApp();
   const [showTransaction, setShowTransaction] = useState(false);
   const [showTransfer, setShowTransfer] = useState(false);
@@ -64,7 +61,6 @@ export function DashboardScreen({
   const expenses = monthTransactions
     .filter((transaction) => transaction.type === 'expense')
     .reduce((sum, transaction) => sum + transaction.baseAmountMinor, 0);
-  const leftover = displayAmount(income - expenses);
   const scopedBalances = balances.filter(({ account }) => ownerSet.has(account.ownerId));
   const scopedGoals = goals.filter((goal) => ownerSet.has(goal.ownerId));
   const activeGoals = scopedGoals
@@ -85,27 +81,27 @@ export function DashboardScreen({
           </div>
           <h1>{greeting}</h1>
           <div className="hero-sub">Household currency: {baseCurrency}</div>
-          <div className="hero-bottom">
-            <div className="hero-label">Leftover</div>
-            <div className="hero-amount">{formatMoney(leftover.amountMinor, leftover.currency)}</div>
+          <div className="hero-meta">
+            <span className="hero-pill">
+              {scopedBalances.length} account{scopedBalances.length === 1 ? '' : 's'}
+            </span>
+            <span className="hero-pill">
+              {monthTransactions.length} transaction{monthTransactions.length === 1 ? '' : 's'} this month
+            </span>
           </div>
         </div>
       </div>
 
       <ScopeSwitch />
 
-      <div className="stat-grid" style={{ marginTop: 14 }}>
-        <div className="card stat">
+      <div className="stat-grid two" style={{ marginTop: 14 }}>
+        <div className="card stat stat-income">
           <span className="stat-label">Income</span>
           <span className="stat-value income">{formatMoney(displayAmount(income).amountMinor, displayCurrency)}</span>
         </div>
-        <div className="card stat">
+        <div className="card stat stat-expense">
           <span className="stat-label">Spent</span>
           <span className="stat-value expense">{formatMoney(displayAmount(expenses).amountMinor, displayCurrency)}</span>
-        </div>
-        <div className="card stat">
-          <span className="stat-label">Leftover</span>
-          <span className="stat-value">{formatMoney(leftover.amountMinor, leftover.currency)}</span>
         </div>
       </div>
 

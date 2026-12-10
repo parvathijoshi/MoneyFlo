@@ -26,12 +26,10 @@ struct SummariesView: View {
                         ownerIDs: environment.scopeOwnerIDs,
                         month: selectedMonth
                     )
-                    let net = income - expenses
 
                     HStack(spacing: 12) {
                         summaryTile(Theme.copy("Cash in", "Stacked"), income, Theme.income)
                         summaryTile(Theme.copy("Spent", "Burned"), expenses, Theme.expense)
-                        summaryTile(Theme.copy("Leftover", "Left to stack"), net, Theme.primary)
                     }
 
                     categoryBreakdown

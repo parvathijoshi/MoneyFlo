@@ -153,11 +153,14 @@ struct DashboardView: View {
 
     private var heroSection: some View {
         let owners = environment.scopeOwnerIDs
-        let income = environment.currentMonthIncomeMinor(ownerIDs: owners)
-        let expenses = environment.currentMonthExpenseMinor(ownerIDs: owners)
-        let leftover = environment.displayAmount(fromBase: income - expenses)
-        let name = environment.currentMember?.displayName ?? "you"
+        let ownerSet = Set(owners)
         let month = Date().formatted(.dateTime.month(.wide).year()).uppercased()
+        let accountCount = environment.accounts.filter { ownerSet.contains($0.ownerId) }.count
+        let monthKey = Money.monthKey(for: Date())
+        let transactionCount = environment.transactions.filter {
+            ownerSet.contains($0.ownerId) && Money.monthKey(for: $0.date) == monthKey
+        }.count
+        let name = environment.currentMember?.displayName ?? "you"
 
         return VStack(alignment: .leading, spacing: 8) {
             HeroCard(
@@ -167,9 +170,10 @@ struct DashboardView: View {
                     "What's good, \(name)"
                 ),
                 subtitle: "Household currency: \(environment.baseCurrency.rawValue)",
-                amountLabel: Theme.copy("Leftover", "Left to stack"),
-                amountMinor: leftover.amountMinor,
-                currency: leftover.currency,
+                meta: [
+                    "\(accountCount) account\(accountCount == 1 ? "" : "s")",
+                    "\(transactionCount) transaction\(transactionCount == 1 ? "" : "s") this month"
+                ],
                 initials: String(name.prefix(1)).uppercased()
             )
 
@@ -193,7 +197,6 @@ struct DashboardView: View {
         return HStack(spacing: 12) {
             summaryCard(title: Theme.copy("Cash in", "Stacked"), amountMinor: income, color: Theme.income)
             summaryCard(title: Theme.copy("Spent", "Burned"), amountMinor: expenses, color: Theme.expense)
-            summaryCard(title: Theme.copy("Leftover", "Left to stack"), amountMinor: income - expenses, color: Theme.textPrimary)
         }
     }
 
