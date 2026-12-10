@@ -1,0 +1,66 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="78%">
+      <stop offset="0" stop-color="#672142"/>
+      <stop offset="0.56" stop-color="#3b1026"/>
+      <stop offset="1" stop-color="#18060f"/>
+    </radialGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9fbd"/>
+      <stop offset="0.45" stop-color="#e24d7f"/>
+      <stop offset="1" stop-color="#9c214d"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7e8"/>
+      <stop offset="0.55" stop-color="#f3d9bf"/>
+      <stop offset="1" stop-color="#c99a72"/>
+    </linearGradient>
+    <radialGradient id="coin" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#fff6c9"/>
+      <stop offset="0.34" stop-color="#f8d878"/>
+      <stop offset="0.72" stop-color="#d9a52e"/>
+      <stop offset="1" stop-color="#a87313"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2ad"/>
+      <stop offset="0.5" stop-color="#c9941e"/>
+      <stop offset="1" stop-color="#8e5d0a"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#10030a" flood-opacity="0.55"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="450" r="330" fill="#ff7faa" opacity="0.10" filter="url(#glow)"/>
+  <rect width="1024" height="1024" filter="url(#grain)" opacity="0.05"/>
+  <circle cx="512" cy="512" r="432" fill="none" stroke="#f4d280" stroke-width="2" opacity="0.32"/>
+  <circle cx="512" cy="512" r="402" fill="none" stroke="#f4d280" stroke-width="1" opacity="0.12"/>
+
+  <g transform="translate(512 512) scale(1.06) translate(-512 -512)">
+  <g filter="url(#soft)">
+    <circle cx="400" cy="420" r="186" fill="none" stroke="url(#rose)" stroke-width="54"/>
+    <circle cx="624" cy="420" r="186" fill="none" stroke="url(#ivory)" stroke-width="54"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <circle cx="512" cy="704" r="152" fill="url(#rim)"/>
+    <circle cx="512" cy="704" r="140" fill="url(#coin)"/>
+    <circle cx="512" cy="704" r="117" fill="none" stroke="#8a5a10" stroke-width="3" opacity="0.45"/>
+    <circle cx="512" cy="704" r="108" fill="none" stroke="#fff1b0" stroke-width="2" opacity="0.55"/>
+    <text x="512" y="751" text-anchor="middle" font-family="Iowan Old Style, Palatino, Georgia, serif" font-size="152" font-weight="600" fill="#671c3a">M</text>
+  </g>
+
+  <g fill="#ffe7a6">
+    <path d="M792 196l10 29 29 10-29 10-10 29-10-29-29-10 29-10z" opacity="0.9"/>
+    <path d="M230 268l6 17 17 6-17 6-6 17-6-17-17-6 17-6z" opacity="0.55"/>
+  </g>
+  </g>
+</svg>

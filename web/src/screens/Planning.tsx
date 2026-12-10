@@ -82,18 +82,14 @@ export function SummariesScreen() {
         </button>
       </div>
 
-      <div className="stat-grid" style={{ marginTop: 12 }}>
-        <div className="card stat">
+      <div className="stat-grid two" style={{ marginTop: 12 }}>
+        <div className="card stat stat-income">
           <span className="stat-label">Income</span>
           <span className="stat-value income">{formatMoney(displayAmount(totals.incomeMinor).amountMinor, displayCurrency)}</span>
         </div>
-        <div className="card stat">
+        <div className="card stat stat-expense">
           <span className="stat-label">Spent</span>
           <span className="stat-value expense">{formatMoney(displayAmount(totals.expenseMinor).amountMinor, displayCurrency)}</span>
-        </div>
-        <div className="card stat">
-          <span className="stat-label">Leftover</span>
-          <span className="stat-value">{formatMoney(displayAmount(totals.incomeMinor - totals.expenseMinor).amountMinor, displayCurrency)}</span>
         </div>
       </div>
 

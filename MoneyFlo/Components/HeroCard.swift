@@ -6,9 +6,7 @@ struct HeroCard: View {
     let eyebrow: String
     let greeting: String
     let subtitle: String
-    let amountLabel: String
-    let amountMinor: Int
-    let currency: CurrencyCode
+    let meta: [String]
     let initials: String
 
     var body: some View {
@@ -92,7 +90,7 @@ struct HeroCard: View {
             }
 
             Text(greeting)
-                .font(.system(size: 28, weight: .bold, design: .default))
+                .font(.system(size: 29, weight: .semibold, design: .serif))
                 .foregroundStyle(Theme.heroText)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
@@ -103,17 +101,21 @@ struct HeroCard: View {
 
             Spacer(minLength: 0)
 
-            Text(amountLabel)
-                .font(.caption2.weight(.semibold))
-                .tracking(1.4)
-                .foregroundStyle(Theme.heroTextSecondary)
-
-            Text(Money.formatted(minor: amountMinor, currency: currency))
-                .font(.system(size: 32, weight: .bold, design: .default))
-                .monospacedDigit()
-                .foregroundStyle(Theme.heroText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
+            HStack(spacing: 8) {
+                ForEach(meta, id: \.self) { item in
+                    Text(item)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Theme.heroText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .background(Theme.heroText.opacity(0.13), in: Capsule())
+                        .overlay(
+                            Capsule().strokeBorder(Theme.heroText.opacity(0.20), lineWidth: 1)
+                        )
+                }
+            }
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
